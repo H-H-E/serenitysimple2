@@ -594,537 +594,192 @@
     );
   }
 
-  const params = new URLSearchParams(location.search);
-  if (params.has('static')) return;
+
+  if (new URLSearchParams(location.search).has('static')) return;
 
   const root = document.documentElement;
   const body = document.body;
-  const loader = document.getElementById('stage-loader');
-  const stageEl = document.getElementById('parallax-stage');
-  const storyEl = document.getElementById('story');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const coarsePointer = matchMedia('(pointer: coarse)');
+  const reduceQuery = new URLSearchParams(location.search).has('reducedMotion');
+  const reduceMedia = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduceQuery || reduceMedia.matches) root.classList.add('reduced-motion');
 
-  const isScreenshot = params.get('screenshot') === '1';
-  const forceReduced = params.get('reducedMotion') === '1';
-  const rawPParam = params.has('p') ? parseFloat(params.get('p')) : NaN;
-  const pOverride = Number.isFinite(rawPParam) ? Math.min(1, Math.max(0, rawPParam)) : null;
-
-  const isReduced = () => forceReduced || reduce.matches;
-  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const mix = (a, b, t) => a + (b - a) * t;
-  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const ramp = (v, a, b) => smooth((v - a) / (b - a));
-
-  if (isScreenshot && loader) {
-    loader.style.display = 'none';
-  }
-
-  const scenes = [1, 2, 3, 4, 5].map((n) => {
-    const el = document.getElementById(`scene-s${n}`);
-    return {
-      n,
-      el,
-      bg: el ? el.querySelector('.z-scene') : null,
-      mid: el ? el.querySelector('.z-mid') : null,
-      near: el ? el.querySelector('.z-near') : null,
-      title: el ? el.querySelector('.cover-title-plane') : null,
-    };
-  });
-
-  const beats = [1, 2, 3, 4, 5].map((n) => document.querySelector(`.story-beat[data-beat="${n}"]`));
-  const wipes = {
-    w1: document.getElementById('wipe-1'),
-    w2l: document.getElementById('wipe-2-left'),
-    w2r: document.getElementById('wipe-2-right'),
-    w3: document.getElementById('wipe-3'),
-    w4: document.getElementById('wipe-4'),
-  };
-
+  const isReduced = () => reduceQuery || reduceMedia.matches;
+  const hero = document.getElementById('horizon');
+  const bands = [...document.querySelectorAll('.parallax-band')];
   const regions = [...document.querySelectorAll('.company-section')];
   const siteNav = [...document.querySelectorAll('.global-nav a, .mobile-nav nav a, .header-contact')];
+  const trackedZones = [...document.querySelectorAll('main > section')];
 
-  let regionOffsets = [];
-  let storyStart = 0;
-  let storySpan = 1;
-  let storyEnd = 1;
-  let maxScroll = 1;
-  let activeRegion = -2;
-  let readingState = false;
-  let chromeState = null;
-
-  let pSmooth = pOverride !== null ? pOverride : 0;
-  let pxTarget = 0;
-  let pyTarget = 0;
-  let pxSmooth = 0;
-  let pySmooth = 0;
-  let raf = 0;
-  let lastStamp = 0;
-  let lastRenderedKey = '';
-
-  function setPlaneTransform(node, xPct, yPct, scaleVal) {
-    if (!node) return;
-    node.style.transform = `translate3d(${xPct.toFixed(3)}%, ${yPct.toFixed(3)}%, 0) scale(${scaleVal.toFixed(4)})`;
-  }
-
-  function setLayerVisible(node, visible) {
-    if (!node) return;
-    const target = visible ? 'visible' : 'hidden';
-    if (node.style.visibility !== target) node.style.visibility = target;
-    node.style.willChange = visible ? 'transform' : 'auto';
-  }
-
-  function renderParallax(p, px, py) {
-    const mobile = innerWidth <= 760;
-    const reduced = isReduced();
-    const ptrX = reduced || isScreenshot || coarsePointer.matches ? 0 : px;
-    const ptrY = reduced || isScreenshot || coarsePointer.matches ? 0 : py;
-
-    // Mobile horizontal framing pan per scene so focal subjects center cleanly on 390px viewports
-    const mobilePan = [0, 14, -10, -14, 0];
-
-    // Transition boundaries (strictly locked with zero pre-activation padding)
-    const w1Active = p >= 0.16 && p < 0.22;
-    const w2Active = p >= 0.38 && p < 0.44;
-    const w3Active = p >= 0.60 && p < 0.66;
-    const w4Active = p >= 0.82 && p < 0.88;
-
-    const t1 = w1Active ? clamp((p - 0.16) / 0.06) : p >= 0.22 ? 1 : 0;
-    const t2 = w2Active ? clamp((p - 0.38) / 0.06) : p >= 0.44 ? 1 : 0;
-    const t3 = w3Active ? clamp((p - 0.60) / 0.06) : p >= 0.66 ? 1 : 0;
-    const t4 = w4Active ? clamp((p - 0.82) / 0.06) : p >= 0.88 ? 1 : 0;
-
-    // Active scene windows
-    const s1On = p < 0.22;
-    const s2On = p >= 0.16 && p < 0.41;
-    const s3On = p >= 0.41 && p < 0.66;
-    const s4On = p >= 0.60 && p < 0.88;
-    const s5On = p >= 0.82;
-    const activeFlags = [s1On, s2On, s3On, s4On, s5On];
-
-    // Rest window normalized progress per scene
-    const localProgress = [
-      clamp(p / 0.16),
-      clamp((p - 0.22) / 0.16),
-      clamp((p - 0.44) / 0.16),
-      clamp((p - 0.66) / 0.16),
-      clamp((p - 0.88) / 0.12),
-    ];
-
-    // Apply transforms & culling per scene (<= 6 active 4K textures at any p)
-    scenes.forEach((sc, idx) => {
-      const on = activeFlags[idx];
-      if (!sc.el) return;
-      if (!on) {
-        sc.el.style.visibility = 'hidden';
-        sc.el.style.clipPath = 'none';
-        setLayerVisible(sc.bg, false);
-        setLayerVisible(sc.mid, false);
-        setLayerVisible(sc.near, false);
-        return;
-      }
-
-      sc.el.style.visibility = 'visible';
-      const u = reduced ? 0.2 : localProgress[idx];
-      const basePanX = mobile ? mobilePan[idx] : 0;
-      sc.el.style.transform = basePanX ? `translate3d(${basePanX}%, 0, 0)` : 'none';
-
-      // Determine outgoing/incoming near & mid culling during active wipes to keep <= 6 4K textures
-      let showMid = true;
-      let showNear = true;
-      if (idx === 0 && w1Active) {
-        if (t1 > 0.01) showNear = false;
-        if (t1 > 0.48) showMid = false;
-      } else if (idx === 1 && w1Active) {
-        if (t1 < 0.52) showNear = false;
-      } else if (idx === 1 && w2Active) {
-        if (t2 > 0.05) showNear = false;
-      } else if (idx === 2 && w2Active) {
-        if (t2 < 0.58) showNear = false;
-      } else if (idx === 2 && w3Active) {
-        if (t3 > 0.01) showNear = false;
-        if (t3 > 0.48) showMid = false;
-      } else if (idx === 3 && w3Active) {
-        if (t3 < 0.52) showNear = false;
-      } else if (idx === 3 && w4Active) {
-        if (t4 > 0.01) showNear = false;
-        if (t4 > 0.48) showMid = false;
-      } else if (idx === 4 && w4Active) {
-        if (t4 < 0.52) showNear = false;
-      }
-
-      // Background plate: subtle forward zoom + gentle counter-pan
-      setLayerVisible(sc.bg, true);
-      const bgScale = reduced ? 1.02 : mix(1.01, 1.065, u);
-      const bgTx = reduced ? 0 : mix(0.4, -0.5, u) + ptrX * 0.45;
-      const bgTy = reduced ? 0 : mix(0.2, -0.35, u) + ptrY * 0.35;
-      setPlaneTransform(sc.bg, bgTx, bgTy, bgScale);
-
-      // Midground & Near-lens planes with strict asymmetric edge clamping
-      setLayerVisible(sc.mid, showMid);
-      setLayerVisible(sc.near, showNear);
-
-      if (idx === 0) {
-        // s1-mid: anchored right + bottom (tx >= 0, ty >= 0)
-        if (showMid) {
-          const midTx = Math.max(0, (reduced ? 0 : mix(0.2, 2.6, u)) - ptrX * 0.85);
-          const midTy = Math.max(0, (reduced ? 0 : mix(0.1, 2.2, u)) - ptrY * 0.65);
-          setPlaneTransform(sc.mid, midTx, midTy, reduced ? 1.02 : mix(1.02, 1.10, u));
-        }
-        // s1-near: anchored left + bottom (tx <= 0, ty >= 0)
-        if (showNear) {
-          const nearTx = Math.min(0, (reduced ? 0 : mix(-0.3, -4.8, u)) - ptrX * 1.45);
-          const nearTy = Math.max(0, (reduced ? 0 : mix(0.2, 3.2, u)) - ptrY * 1.05);
-          setPlaneTransform(sc.near, nearTx, nearTy, reduced ? 1.02 : mix(1.03, 1.16, u));
-        }
-        // Z-sandwiched monumental cover title (behind s1-mid and s1-near, in front of s1-scene)
-        if (sc.title) {
-          const titleAlpha = reduced ? (p < 0.04 ? 1 : 0) : (1 - ramp(p, 0.012, 0.052));
-          if (titleAlpha <= 0.005) {
-            sc.title.style.visibility = 'hidden';
-            sc.title.style.opacity = '0';
-          } else {
-            sc.title.style.visibility = 'visible';
-            sc.title.style.opacity = titleAlpha.toFixed(3);
-            const tDriftY = reduced ? 0 : -5.5 * ramp(p, 0.012, 0.052);
-            const tScale = reduced ? 1 : mix(1, 1.05, ramp(p, 0.012, 0.052));
-            sc.title.style.transform = `translate3d(${(-ptrX * 0.55).toFixed(3)}%, ${(tDriftY - ptrY * 0.4).toFixed(3)}%, 0) scale(${tScale.toFixed(4)})`;
-          }
-        }
-      } else if (idx === 1) {
-        // s2-mid: anchored right + bottom (tx >= 0, ty >= 0)
-        if (showMid) {
-          const midTx = Math.max(0, (reduced ? 0 : mix(0.2, 2.8, u)) - ptrX * 0.85);
-          const midTy = Math.max(0, (reduced ? 0 : mix(0.1, 2.1, u)) - ptrY * 0.65);
-          setPlaneTransform(sc.mid, midTx, midTy, reduced ? 1.02 : mix(1.02, 1.11, u));
-        }
-        // s2-near: anchored left + bottom (tx <= 0, ty >= 0)
-        if (showNear) {
-          const nearTx = Math.min(0, (reduced ? 0 : mix(-0.4, -4.5, u)) - ptrX * 1.45);
-          const nearTy = Math.max(0, (reduced ? 0 : mix(0.2, 2.8, u)) - ptrY * 1.0);
-          setPlaneTransform(sc.near, nearTx, nearTy, reduced ? 1.02 : mix(1.03, 1.15, u));
-        }
-      } else if (idx === 2) {
-        // s3-mid: anchored left + bottom (tx <= 0, ty >= 0)
-        if (showMid) {
-          const midTx = Math.min(0, (reduced ? 0 : mix(-0.2, -2.5, u)) - ptrX * 0.85);
-          const midTy = Math.max(0, (reduced ? 0 : mix(0.1, 2.0, u)) - ptrY * 0.6);
-          setPlaneTransform(sc.mid, midTx, midTy, reduced ? 1.02 : mix(1.02, 1.09, u));
-        }
-        // s3-near: anchored right + top + bottom (tx >= 0, ty = 0)
-        if (showNear) {
-          const nearTx = Math.max(0, (reduced ? 0 : mix(0.3, 4.2, u)) - ptrX * 1.35);
-          setPlaneTransform(sc.near, nearTx, 0, reduced ? 1.02 : mix(1.02, 1.12, u));
-        }
-      } else if (idx === 3) {
-        // s4-mid: anchored left + bottom (tx <= 0, ty >= 0)
-        if (showMid) {
-          const midTx = Math.min(0, (reduced ? 0 : mix(-0.2, -2.8, u)) - ptrX * 0.85);
-          const midTy = Math.max(0, (reduced ? 0 : mix(0.1, 2.2, u)) - ptrY * 0.65);
-          setPlaneTransform(sc.mid, midTx, midTy, reduced ? 1.02 : mix(1.02, 1.10, u));
-        }
-        // s4-near: anchored right + top (tx >= 0, ty <= 0)
-        if (showNear) {
-          const nearTx = Math.max(0, (reduced ? 0 : mix(0.3, 4.6, u)) - ptrX * 1.4);
-          const nearTy = Math.min(0, (reduced ? 0 : mix(-0.2, -2.8, u)) - ptrY * 1.0);
-          setPlaneTransform(sc.near, nearTx, nearTy, reduced ? 1.02 : mix(1.03, 1.15, u));
-        }
-      } else if (idx === 4) {
-        // s5-mid: anchored right + bottom (tx >= 0, ty >= 0)
-        if (showMid) {
-          const midTx = Math.max(0, (reduced ? 0 : mix(0.2, 2.6, u)) - ptrX * 0.85);
-          const midTy = Math.max(0, (reduced ? 0 : mix(0.1, 2.0, u)) - ptrY * 0.6);
-          setPlaneTransform(sc.mid, midTx, midTy, reduced ? 1.02 : mix(1.02, 1.09, u));
-        }
-        // s5-near: anchored left + bottom (tx <= 0, ty >= 0)
-        if (showNear) {
-          const nearTx = Math.min(0, (reduced ? 0 : mix(-0.3, -4.4, u)) - ptrX * 1.45);
-          const nearTy = Math.max(0, (reduced ? 0 : mix(0.2, 2.8, u)) - ptrY * 1.0);
-          setPlaneTransform(sc.near, nearTx, nearTy, reduced ? 1.02 : mix(1.03, 1.15, u));
-        }
-      }
+  const bandStates = bands.map((el) => {
+    const layers = [...el.querySelectorAll('.band-layer')].map((img) => {
+      const speed = parseFloat(img.dataset.speed || '0.5');
+      const scale = parseFloat(getComputedStyle(img).getPropertyValue('--scale') || '1.08');
+      return { img, speed, scale };
     });
-
-    // Clip incoming scenes strictly behind physical wipes (zero pre-activation padding)
-    if (scenes[1].el) {
-      if (w1Active) {
-        const tx1 = mix(68, -68, t1);
-        const revealLeft = clamp(50 + tx1, 0, 100);
-        scenes[1].el.style.clipPath = `inset(0 0 0 ${revealLeft.toFixed(2)}%)`;
-        setLayerVisible(wipes.w1, true);
-        setPlaneTransform(wipes.w1, tx1, 0, 1.02);
-      } else {
-        scenes[1].el.style.clipPath = 'none';
-        setLayerVisible(wipes.w1, false);
-      }
-    }
-
-    if (w2Active) {
-      let leftTx = -54;
-      let rightTx = 54;
-      if (t2 <= 0.45) {
-        const k = smooth(t2 / 0.45);
-        leftTx = mix(-54, 0.4, k);
-        rightTx = mix(54, -0.4, k);
-      } else if (t2 < 0.55) {
-        leftTx = 0.4;
-        rightTx = -0.4;
-      } else {
-        const k = smooth((t2 - 0.55) / 0.45);
-        leftTx = mix(0.4, -54, k);
-        rightTx = mix(-0.4, 54, k);
-      }
-      setLayerVisible(wipes.w2l, true);
-      setLayerVisible(wipes.w2r, true);
-      setPlaneTransform(wipes.w2l, leftTx, 0, 1.02);
-      setPlaneTransform(wipes.w2r, rightTx, 0, 1.02);
-    } else {
-      setLayerVisible(wipes.w2l, false);
-      setLayerVisible(wipes.w2r, false);
-    }
-
-    if (scenes[3].el) {
-      if (w3Active) {
-        const ty3 = mix(68, -68, t3);
-        const revealTop = clamp(50 + ty3, 0, 100);
-        scenes[3].el.style.clipPath = `inset(${revealTop.toFixed(2)}% 0 0 0)`;
-        setLayerVisible(wipes.w3, true);
-        setPlaneTransform(wipes.w3, 0, ty3, 1.02);
-      } else {
-        scenes[3].el.style.clipPath = 'none';
-        setLayerVisible(wipes.w3, false);
-      }
-    }
-
-    if (scenes[4].el) {
-      if (w4Active) {
-        const tx4 = mix(68, -68, t4);
-        const revealLeft = clamp(50 + tx4, 0, 100);
-        scenes[4].el.style.clipPath = `inset(0 0 0 ${revealLeft.toFixed(2)}%)`;
-        setLayerVisible(wipes.w4, true);
-        setPlaneTransform(wipes.w4, tx4, 0, 1.02);
-      } else {
-        scenes[4].el.style.clipPath = 'none';
-        setLayerVisible(wipes.w4, false);
-      }
-    }
-
-    // Story copy beats opacity & gentle drift
-    const beatWindows = [
-      [0.050, 0.068, 0.142, 0.160],
-      [0.222, 0.242, 0.358, 0.378],
-      [0.442, 0.462, 0.578, 0.598],
-      [0.662, 0.682, 0.798, 0.818],
-      [0.882, 0.902, 1.050, 1.100],
-    ];
-    beats.forEach((beat, i) => {
-      if (!beat) return;
-      const [a0, a1, b0, b1] = beatWindows[i];
-      let alpha = 0;
-      if (reduced) {
-        alpha = p >= a0 && p <= b1 ? 1 : 0;
-      } else {
-        alpha = ramp(p, a0, a1) * (1 - ramp(p, b0, b1));
-      }
-      if (readingState) alpha = 0;
-      if (alpha <= 0.005) {
-        beat.style.visibility = 'hidden';
-        beat.style.opacity = '0';
-        beat.classList.remove('is-active');
-      } else {
-        beat.style.visibility = 'visible';
-        beat.style.opacity = alpha.toFixed(3);
-        beat.classList.toggle('is-active', alpha > 0.35);
-      }
-    });
-  }
-
-  function measure() {
-    const y = scrollY;
-    storyStart = storyEl ? storyEl.getBoundingClientRect().top + y : 0;
-    storyEnd = storyEl ? storyEl.getBoundingClientRect().bottom + y : innerHeight;
-    storySpan = Math.max(1, storyEnd - innerHeight - storyStart);
-    regionOffsets = regions.map((s) => s.getBoundingClientRect().top + y);
-    maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    activeRegion = -2;
-    lastRenderedKey = '';
-    schedule();
-  }
-
-  function schedule() {
-    if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
-  }
-
-  function tick(now) {
-    raf = 0;
-    const stamp = typeof now === 'number' ? now : performance.now();
-    const dt = lastStamp ? Math.min((stamp - lastStamp) / 1000, 1 / 30) : 1 / 60;
-    lastStamp = stamp;
-
-    const y = scrollY;
-    const reading = pOverride === null && y + headerHeight + 2 >= storyEnd;
-    const storyCulled = pOverride === null && y >= storyEnd + 40;
-    root.style.setProperty('--page-progress', clamp(y / maxScroll).toFixed(4));
-
-    if (reading !== readingState) {
-      readingState = reading;
-      body.classList.toggle('reading', reading);
-      lastRenderedKey = '';
-    }
-
-    if (stageEl) stageEl.classList.toggle('is-culled', storyCulled);
-
-    let region = -1;
-    if (pOverride === null) {
-      if (y + innerHeight >= document.documentElement.scrollHeight - 48) {
-        region = regions.length - 1;
-      } else {
-        for (let i = 0; i < regionOffsets.length; i++) {
-          if (y + headerHeight + 2 >= regionOffsets[i]) region = i;
-        }
-      }
-    }
-    if (region !== activeRegion) {
-      activeRegion = region;
-      body.classList.toggle('reading-ink', region >= 0 && regions[region].classList.contains('ink'));
-      body.classList.toggle('reading-mineral', region >= 0 && regions[region].classList.contains('mineral'));
-      const activeId = region >= 0 ? '#' + regions[region].id : '';
-      siteNav.forEach((a) => {
-        if (activeId && a.hash === activeId) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
-      });
-    }
-
-    const pRaw = pOverride !== null ? pOverride : clamp((y - storyStart) / storySpan, 0, 1);
-    const reduced = isReduced();
-    if (reduced || isScreenshot || pOverride !== null) {
-      pSmooth = pRaw;
-      pxSmooth = 0;
-      pySmooth = 0;
-    } else {
-      const alpha = 1 - Math.exp(-dt / 0.11);
-      pSmooth += (pRaw - pSmooth) * alpha;
-      if (Math.abs(pRaw - pSmooth) < 0.00025) pSmooth = pRaw;
-      const pAlpha = 1 - Math.exp(-dt / 0.14);
-      pxSmooth += (pxTarget - pxSmooth) * pAlpha;
-      pySmooth += (pyTarget - pySmooth) * pAlpha;
-      if (Math.abs(pxTarget - pxSmooth) < 0.001) pxSmooth = pxTarget;
-      if (Math.abs(pyTarget - pySmooth) < 0.001) pySmooth = pyTarget;
-    }
-
-    const showStoryChrome = !reading && pSmooth >= 0.025;
-    if (showStoryChrome !== chromeState) {
-      chromeState = showStoryChrome;
-      body.classList.toggle('story-chrome', showStoryChrome);
-    }
-    if (header) {
-      header.inert = !reading && !showStoryChrome;
-    }
-
-    const key = `${pSmooth.toFixed(5)}|${pxSmooth.toFixed(3)}|${pySmooth.toFixed(3)}|${reading ? 1 : 0}|${innerWidth}`;
-    if (key !== lastRenderedKey) {
-      lastRenderedKey = key;
-      if (!storyCulled) {
-        renderParallax(pSmooth, pxSmooth, pySmooth);
-      } else {
-        beats.forEach((b) => { if (b) { b.style.visibility = 'hidden'; b.style.opacity = '0'; } });
-      }
-    }
-
-    const settling = !reduced && !isScreenshot && pOverride === null && (
-      Math.abs(pRaw - pSmooth) >= 0.00025 ||
-      Math.abs(pxTarget - pxSmooth) >= 0.001 ||
-      Math.abs(pyTarget - pySmooth) >= 0.001
-    );
-    if (settling && !document.hidden) schedule();
-    else lastStamp = 0;
-  }
-
-  root.classList.add('motion-ready');
-  measure();
-  tick();
-
-  if (!coarsePointer.matches && !isReduced() && !isScreenshot) {
-    addEventListener('pointermove', (e) => {
-      pxTarget = ((e.clientX / Math.max(1, innerWidth)) - 0.5) * 2;
-      pyTarget = ((e.clientY / Math.max(1, innerHeight)) - 0.5) * 2;
-      schedule();
-    }, { passive: true });
-    addEventListener('pointerleave', () => {
-      pxTarget = 0;
-      pyTarget = 0;
-      schedule();
-    }, { passive: true });
-  }
-
-  // Boot loader & background warm-decode of offscreen 4K layers
-  const beat0Imgs = [...document.querySelectorAll('#scene-s1 img')];
-  const allStageImgs = [...document.querySelectorAll('#parallax-stage img')];
-
-  function warmDecodeRest() {
-    allStageImgs.forEach((img) => {
-      if (!beat0Imgs.includes(img) && typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    });
-  }
-
-  if (isScreenshot) {
-    const waitVisibleImgs = allStageImgs
-      .filter((img) => {
-        const sc = img.closest('.scene-layer, .wipe-layer');
-        return sc && getComputedStyle(sc).visibility !== 'hidden' && getComputedStyle(img).visibility !== 'hidden';
-      })
-      .map((img) => {
-        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-        return new Promise((res) => {
-          img.addEventListener('load', res, { once: true });
-          img.addEventListener('error', res, { once: true });
-          setTimeout(res, 6000);
-        });
-      });
-
-    Promise.all([Promise.all(waitVisibleImgs), document.fonts.ready]).then(() => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        document.body.id = 'screenshot-ready';
-      }));
-    });
-  } else {
-    const finishBoot = () => {
-      if (loader) loader.classList.add('is-ready');
-      warmDecodeRest();
+    return {
+      el,
+      layers,
+      wordmark: el.querySelector('.cover-wordmark'),
+      mobilePan: parseFloat(el.dataset.mobilePan || '0'),
+      near: false,
+      inView: false
     };
-    const beat0Ready = beat0Imgs.map((img) => {
-      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-      return new Promise((res) => {
-        img.addEventListener('load', res, { once: true });
-        img.addEventListener('error', res, { once: true });
-        setTimeout(res, 4000);
-      });
-    });
-    Promise.all(beat0Ready).then(finishBoot);
-  }
-
-  document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', measure));
-  if ('ResizeObserver' in window) {
-    let resizeRaf = 0;
-    new ResizeObserver(() => {
-      if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; measure(); });
-    }).observe(document.querySelector('main'));
-  }
-
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', measure, { passive: true });
-  addEventListener('pageshow', measure);
-  reduce.addEventListener('change', () => { lastRenderedKey = ''; schedule(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      lastStamp = 0;
-    } else {
-      lastRenderedKey = '';
-      schedule();
-    }
   });
+
+  if ('IntersectionObserver' in window) {
+    const nearObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const state = bandStates.find((s) => s.el === entry.target);
+          if (!state) return;
+          state.near = entry.isIntersecting;
+          state.el.classList.toggle('is-near', entry.isIntersecting);
+          if (entry.isIntersecting) queueUpdate();
+        });
+      },
+      { threshold: 0, rootMargin: '75% 0px' }
+    );
+    bandStates.forEach((s) => nearObserver.observe(s.el));
+
+    if (hero) {
+      const heroObserver = new IntersectionObserver(
+        (entries) => {
+          const on = entries[0]?.isIntersecting && !isReduced();
+          root.classList.toggle('ambient-on', !!on);
+        },
+        { threshold: 0.05 }
+      );
+      heroObserver.observe(hero);
+      if (!isReduced()) root.classList.add('ambient-on');
+    }
+  } else {
+    bandStates.forEach((s) => {
+      s.near = true;
+      s.el.classList.add('is-near');
+    });
+    if (!isReduced()) root.classList.add('ambient-on');
+  }
+
+  let pointerX = 0;
+  let pointerY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let rafId = 0;
+
+  if (matchMedia('(pointer: fine)').matches) {
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (isReduced()) return;
+        targetX = (e.clientX / Math.max(1, innerWidth) - 0.5) * 2;
+        targetY = (e.clientY / Math.max(1, innerHeight) - 0.5) * 2;
+        queueUpdate();
+      },
+      { passive: true }
+    );
+  }
+
+  function updateHeaderState() {
+    const probeY = scrollY + Math.max(70, headerHeight + 28);
+    let activeZone = hero;
+
+    for (let i = 0; i < trackedZones.length; i += 1) {
+      const top = trackedZones[i].getBoundingClientRect().top + scrollY;
+      if (top <= probeY) activeZone = trackedZones[i];
+    }
+
+    const isParallax = activeZone && activeZone.classList.contains('parallax-band');
+    const isRegion = activeZone && activeZone.classList.contains('company-section');
+
+    body.classList.toggle('over-parallax', !!isParallax);
+    body.classList.toggle('reading', !!isRegion);
+    body.classList.toggle('reading-ink', !!(isRegion && activeZone.classList.contains('ink')));
+    body.classList.toggle('reading-mineral', !!(isRegion && activeZone.classList.contains('mineral')));
+
+    const activeHref = isRegion && activeZone.id ? `#${activeZone.id}` : '';
+    siteNav.forEach((link) => {
+      const match = activeHref && link.getAttribute('href') === activeHref;
+      if (match) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function render() {
+    rafId = 0;
+    const maxScroll = Math.max(1, root.scrollHeight - innerHeight);
+    root.style.setProperty('--page-progress', Math.min(1, Math.max(0, scrollY / maxScroll)).toFixed(4));
+
+    updateHeaderState();
+
+    const reduced = isReduced();
+    if (reduced) {
+      bandStates.forEach((s) => {
+        s.layers.forEach(({ img }) => {
+          img.style.setProperty('--tx', '0px');
+          img.style.setProperty('--ty', '0px');
+        });
+        if (s.wordmark) {
+          s.wordmark.style.setProperty('--wx', '0px');
+          s.wordmark.style.setProperty('--wy', '0px');
+        }
+      });
+      return;
+    }
+
+    pointerX += (targetX - pointerX) * 0.14;
+    pointerY += (targetY - pointerY) * 0.14;
+
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const isMobile = vw <= 760;
+
+    bandStates.forEach((s) => {
+      if (!s.near) return;
+      const rect = s.el.getBoundingClientRect();
+      const travel = Math.max(1, rect.height - vh);
+      const raw = (-rect.top) / travel;
+      const p = Math.min(1.15, Math.max(-0.15, raw));
+      const centered = p - 0.5;
+
+      s.layers.forEach(({ img, speed, scale }) => {
+        const safeMarginX = Math.max(0, ((Math.max(vw, vh * 16 / 9) * (scale - 1)) / 2) - 2);
+        const safeMarginY = Math.max(0, ((Math.max(vh, vw * 9 / 16) * (scale - 1)) / 2) - 2);
+
+        const panX = isMobile ? centered * s.mobilePan * (speed * 0.9) : 0;
+        const ptrX = pointerX * speed * -14;
+        const rawTx = panX + ptrX;
+        const rawTy = centered * speed * -52 + pointerY * speed * -10;
+
+        const tx = Math.max(-safeMarginX, Math.min(safeMarginX, rawTx));
+        const ty = Math.max(-safeMarginY, Math.min(safeMarginY, rawTy));
+        img.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+        img.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+      });
+
+      if (s.wordmark) {
+        const wx = pointerX * -12;
+        const wy = centered * -32 + pointerY * -8;
+        s.wordmark.style.setProperty('--wx', `${wx.toFixed(1)}px`);
+        s.wordmark.style.setProperty('--wy', `${wy.toFixed(1)}px`);
+      }
+    });
+
+    if (Math.abs(targetX - pointerX) > 0.008 || Math.abs(targetY - pointerY) > 0.008) {
+      queueUpdate();
+    }
+  }
+
+  function queueUpdate() {
+    if (!rafId) rafId = requestAnimationFrame(render);
+  }
+
+  addEventListener('scroll', queueUpdate, { passive: true });
+  addEventListener('resize', queueUpdate, { passive: true });
+  reduceMedia.addEventListener('change', () => {
+    root.classList.toggle('reduced-motion', isReduced());
+    root.classList.toggle('ambient-on', !isReduced());
+    queueUpdate();
+  });
+
+  render();
 })();
