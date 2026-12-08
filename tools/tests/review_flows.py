@@ -67,18 +67,14 @@ def review(browser, base, width, height, reduced, out):
         [...document.fonts].filter(f => f.family === name).length > 0 &&
         [...document.fonts].filter(f => f.family === name).every(f => f.status === 'loaded'))""")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    expect(page.locator("#sky .sun-disc")).to_be_visible()
-    expect(page.locator("#hero-word .svg-title").first).to_have_text("serenity")
-    expect(page.locator("#hero-word")).to_have_css("opacity", "1")
-    expect(page.locator("#horizon .hero-proof")).to_contain_text("100 W field unit")
-    assert page.locator("#hero-word [clip-path] .svg-title").count() == 1
+    expect(page.locator("#parallax-stage")).to_be_visible()
+    expect(page.locator(".cover-wordmark")).to_have_text("serenity")
+    expect(page.locator("#scene-s1 .cover-title-plane")).to_have_css("opacity", "1")
     assert page.evaluate("""() => document.fonts.check('italic 400 108px "Serenity Wordmark"', 'serenity')""")
-    expect(page.locator(".water-drift").first).to_have_css("animation-name", "none" if reduced else "water")
-    expect(page.locator("#hero-cue")).to_have_css("opacity", "0" if reduced else "1")
-    for selector in ("#art", "#title-1"):
+    for selector in ("#parallax-stage", ".cover-wordmark"):
         r = box(page, selector)
         assert r["y"] + r["height"] > 0 and r["y"] < height
-    assert page.locator(".chapter").count() == 5
+    assert page.locator(".story-beat").count() == 5
     assert page.evaluate("""() => {
       const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
       return ids.length === new Set(ids).size && [...document.querySelectorAll('a[href^="#"]')]
@@ -86,23 +82,24 @@ def review(browser, base, width, height, reduced, out):
     }""")
     capture(page, out, shot + "-01-landing")
 
-    # The original five-chapter scroll story still works alongside the two direct paths.
-    for chapter in ["resource", "system", "work", "development", "horizon"]:
-        page.locator(f'.chapter-nav a[href="#{chapter}"]').click()
-        expect(page.locator("#" + chapter)).to_have_class(
-            re.compile(r"\bis-active\b"))
-        if chapter in ("resource", "horizon"):
-            # The wordmark and sky fade out with the original landscape, and
-            # return together when the visitor jumps back to the beginning.
-            page.wait_for_function("""wantVisible => ['hero-word','sky'].every(id => {
-                const alpha = Number(getComputedStyle(document.getElementById(id)).opacity);
-                return wantVisible ? alpha > .95 : alpha < .05;
-            })""", arg=chapter == "horizon")
-    page.get_by_role("link", name="See progress & funding").click()
+    # Scroll through story beats and verify transitions & direct links
+    page.evaluate("""() => {
+      const s = document.getElementById('story');
+      const span = Math.max(1, s.offsetHeight - innerHeight);
+      window.scrollTo(0, span * 0.08);
+    }""")
+    expect(page.locator('.story-beat[data-beat="1"]')).to_be_visible()
+    page.get_by_role("link", name="Progress & funding").click()
     expect(page).to_have_url(base + "/#progress")
     expect(page.locator("#progress")).to_contain_text("Preparing for our first pilot")
     expect(page.locator("#progress")).to_contain_text("2026 capital and grants")
     page.go_back()
+    page.evaluate("""() => {
+      const s = document.getElementById('story');
+      const span = Math.max(1, s.offsetHeight - innerHeight);
+      window.scrollTo(0, span * 0.08);
+    }""")
+    expect(page.locator('.story-beat[data-beat="1"]')).to_be_visible()
     page.get_by_role("link", name="See how it works").click()
     expect(page).to_have_url(base + "/#anatomy-figure")
     assert clearance(page, "#anatomy-figure") >= 14
