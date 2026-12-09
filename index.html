@@ -67,7 +67,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:6px;border-radius:2px}
 ::selection{color:var(--bg);background:var(--fg)}
-.skip{position:fixed;left:22px;top:-80px;z-index:20;background:var(--fg);color:var(--bg);padding:12px}
+.skip{position:fixed;left:22px;top:-80px;z-index:95;background:var(--fg);color:var(--bg);padding:12px}
 .skip:focus{top:18px}
 .topline{height:2px;position:fixed;z-index:25;top:0;left:0;right:0;background:var(--gas);transform:scaleX(var(--page-progress,0));transform-origin:left;pointer-events:none}
 .header{position:absolute;top:0;left:0;width:100%;z-index:20;padding:28px 4.5vw;display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -84,22 +84,53 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 .mobile-nav{display:none}
 .header-contact{font-size:12px;border-bottom:1px solid var(--line);padding:10px 0;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .header-contact[aria-current]{border-color:var(--gas)}
+.experience{position:relative}
+.stage{position:relative;height:min(760px,90svh);overflow:hidden;pointer-events:none}
+.art{position:absolute;left:12%;top:5%;width:85%;height:90%;overflow:visible;color:var(--fg)}
+.motion-ready .stage{position:sticky;top:0;height:var(--stage-h)}
+.motion-ready .art{left:36%;top:6%;width:66%;height:87%}
+.motion-ready .chapters{margin-top:calc(-1 * var(--stage-h))}
+.chapter{position:relative;padding:72px 6vw;scroll-margin-top:0}
+.chapter-inner{max-width:590px}
+.motion-ready .chapter{min-height:var(--stage-h);padding:0 4.5vw;display:flex;align-items:center}
+.motion-ready .chapter:not(:first-child){min-height:82svh}
+.motion-ready .chapter-inner{width:43%;max-width:560px;padding:58px 0 70px}
 .eyebrow{font:10px var(--font-label);letter-spacing:1.4px;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin:0 0 24px;color:var(--muted);font-variant-numeric:tabular-nums}
 .eyebrow .number{font-size:10px;color:var(--gas)}
 h1,h2{font-family:var(--font-display);font-optical-sizing:auto;font-size:clamp(42px,5.1vw,78px);font-weight:400;line-height:1.05;letter-spacing:-.03em;margin:0 0 26px;text-wrap:balance}
 h1{font-size:clamp(46px,5.6vw,84px)}
 h1 em,h2 em{font-family:var(--font-display);font-style:italic;font-weight:400;letter-spacing:-.025em}
 p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;margin:0;text-wrap:pretty}
+.story-status{display:flex;align-items:center;gap:9px;width:fit-content;max-width:370px;margin-top:20px;min-height:44px;font:12px/1.5 var(--font-sans);color:var(--fg)}
+.story-status .status-dot{flex:none;background:var(--gas)}
 .hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 4px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:440px}
 .hero-proof span{font:10px/1.4 var(--font-label);text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-variant-numeric:tabular-nums}
 .hero-proof strong{display:block;font:500 12px/1.35 var(--font-sans);text-transform:none;letter-spacing:0;color:var(--fg);margin-top:3px}
+.story-status:hover{text-decoration:underline;text-underline-offset:4px}
 .chapter-link{font:10px var(--font-label);letter-spacing:1.2px;display:flex;width:fit-content;align-items:center;gap:10px;margin-top:16px;min-height:44px;text-transform:uppercase}
 .chapter-link svg{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;padding:7px}
 .chapter-link:hover svg{border-color:var(--fg)}
 .evidence-link{display:flex;width:fit-content;align-items:center;min-height:44px;margin-top:4px;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:5px}
 .evidence-link:hover{color:var(--fg)}
+.actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:20px}
 .cta{font-size:12px;padding:14px 17px;min-width:214px;min-height:44px;display:inline-flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line);border-radius:2px}
 .cta.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chapter-nav,.footer-rail{display:none}
+.motion-ready .chapter-nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:13;display:flex;flex-direction:column;gap:4px}
+.chapter-nav a{height:28px;width:36px;display:flex;align-items:center;justify-content:flex-end;position:relative}
+.chapter-nav a:after{content:"";width:10px;height:1px;border-radius:0;background:var(--muted);opacity:.5;transition:width .22s ease,background-color .2s ease,opacity .2s ease}
+.chapter-nav a[aria-current=true]:after{width:22px;height:1.5px;background:var(--gas);opacity:1;transform:none}
+.chapter-nav a:hover:after{opacity:1;width:16px}
+.chapter-nav a:before{content:attr(data-label);position:absolute;right:42px;white-space:nowrap;padding:6px 9px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:11px var(--font-label);letter-spacing:.02em;opacity:0;pointer-events:none}
+.chapter-nav a:hover:before,.chapter-nav a:focus-visible:before{opacity:1}
+.motion-ready .footer-rail{position:fixed;z-index:11;bottom:28px;left:4.5vw;right:4.5vw;display:flex;justify-content:space-between;align-items:end;gap:20px;pointer-events:none;font:9px var(--font-label);letter-spacing:1.15px;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail-left{display:flex;align-items:center;gap:17px}
+.rail-line{width:72px;height:1px;background:var(--line);position:relative}
+.rail-line:after{content:"";position:absolute;left:0;top:0;height:1px;width:100%;transform:scaleX(var(--progress));transform-origin:left;background:var(--gas)}
+.rail-count{color:var(--fg)}
+.art-caption{font-size:8px;letter-spacing:.7px;text-align:right;line-height:1.7;max-width:240px}
+.static-art{margin-top:35px;max-width:500px;height:240px;width:100%}
+.motion-ready .static-art{display:none}
 .ink-line{fill:none;stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
 .soft-line{fill:none;stroke:var(--line);stroke-width:1;stroke-linecap:round}
 .gas-line{fill:none;stroke:var(--gas);stroke-width:2;stroke-linecap:round}
@@ -107,20 +138,37 @@ p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;ma
 .svg-label{font-family:var(--font-label);font-size:10px;letter-spacing:1.2px;fill:var(--muted)}
 .svg-small{font-size:9px;letter-spacing:.8px}
 .svg-title{font-family:"Serenity Wordmark",var(--font-display);font-style:italic;font-weight:400;font-size:108px;letter-spacing:-.04em;fill:var(--fg)}
+.technical{opacity:0}
 .water-line{fill:none;stroke:var(--line);stroke-width:1}
 .water-drift{animation:water 10s ease-in-out infinite;transform-origin:center;animation-play-state:paused}
 .ambient-on .water-drift{animation-play-state:running}
 .water-drift:nth-child(2){animation-delay:-4s}
 .water-drift:nth-child(3){animation-delay:-7s}
 .paused .water-drift{animation-play-state:paused}
+.signals circle,.signals rect{fill:var(--gas)}
+.signals rect{fill:var(--power)}
 #traced-landscape{color:var(--land);--art-secondary:var(--line);--art-detail-opacity:.35}
+#traced-enclosure{color:var(--surface);--art-secondary:var(--line);--art-detail-opacity:.3}
+#enclosure-mass{stroke:var(--fg);stroke-width:2.4;stroke-linejoin:round}
 @keyframes water{0%,100%{transform:translateX(-5px) scaleX(.985)}50%{transform:translateX(5px) scaleX(1.015)}}
-@media(min-width:1600px){h1{font-size:91px}h2{font-size:83px}p.narrative{font-size:17px;max-width:410px}}
-@media(max-width:1000px)and (min-width:701px){.header{padding:25px 4vw}h1,h2{font-size:57px;letter-spacing:-2.5px}p.narrative{font-size:14px;max-width:320px}}
+.motion-ready body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:65px;background:linear-gradient(0deg,var(--bg) 35%,transparent);pointer-events:none;z-index:10}
+.motion-ready .chapter-nav[hidden],.motion-ready .footer-rail[hidden],.motion-ready .reading:after,.motion-ready .story-exit:after{display:none}
+html:not(.motion-ready) .stage{height:52svh}
+html:not(.motion-ready) .chapter:first-child{padding-top:12px}
+@media(min-width:1600px){.motion-ready .art{left:37%;width:62%}.motion-ready .chapter-inner{max-width:630px}h1{font-size:91px}h2{font-size:83px}p.narrative{font-size:17px;max-width:410px}}
+@media(min-width:1001px)and (max-width:1440px){.motion-ready .art{left:39%;width:63%}}
+@media(max-width:1000px)and (min-width:701px){.header{padding:25px 4vw}.motion-ready .chapter{padding-left:4vw}.motion-ready .chapter-inner{width:46%}h1,h2{font-size:57px;letter-spacing:-2.5px}p.narrative{font-size:14px;max-width:320px}.motion-ready .art{left:38%;width:64%}.chapter-nav{right:8px!important}.art-caption{max-width:190px}}
 @media(max-width:700px){
   .header{padding:16px 23px;gap:14px}
   .brand{gap:8px}.brand svg{width:24px;height:24px}.brand-name{font-size:21px}.brand-name small{font-size:8px;letter-spacing:2px;margin-left:7px}
   .header-contact{font-size:11px;padding:10px 4px}
+  .motion-ready .art{left:0;top:7%;width:100%;height:32%;overflow:hidden}
+  .motion-ready .chapter{padding:0 25px;align-items:flex-start}
+  .motion-ready .chapter:not(:first-child){min-height:88svh}
+  .motion-ready .chapter-inner,.motion-ready .chapter:last-child .chapter-inner{position:fixed;top:43svh;left:25px;right:25px;width:auto;max-width:none;max-height:calc(57svh - 50px);padding:0;overflow-y:auto;scrollbar-width:none;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .26s ease,transform .26s ease}
+  .motion-ready .chapter-inner::-webkit-scrollbar{display:none}
+  .motion-ready .chapter.is-active .chapter-inner{visibility:visible;pointer-events:auto;opacity:1;transform:translateY(0)}
+  .motion-ready body.reading .chapter.is-active .chapter-inner,.motion-ready body.mobile-story-hide .chapter.is-active .chapter-inner{visibility:hidden;pointer-events:none;opacity:0;transform:translateY(-6px)}
   .eyebrow{font-size:9px;letter-spacing:1.4px;gap:10px;margin-bottom:10px}
   h1,h2{font-size:clamp(34px,9.6vw,48px);line-height:1.05;letter-spacing:-.03em;margin-bottom:12px}
   h1 em,h2 em{letter-spacing:-.025em}
@@ -130,14 +178,28 @@ p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;ma
   .hero-proof{gap:10px;padding:8px 0;margin:10px 0 2px}
   .hero-proof span{font-size:9px}
   .hero-proof strong{font-size:11px}
+  .story-status{margin-top:6px;font-size:11px}
   .chapter-link{font-size:10px;margin-top:4px}
   .chapter-link svg{width:24px;height:24px;padding:6px}
+  .motion-ready .chapter-nav{top:auto;bottom:6px;right:12px;transform:none;flex-direction:row;gap:0}
+  .chapter-nav a{width:36px;height:44px;justify-content:center}
+  .chapter-nav a:before{right:auto;left:50%;bottom:44px;transform:translateX(-50%)}
+  .chapter-nav a:last-child:before{left:auto;right:0;transform:none}
+  .motion-ready .footer-rail{bottom:20px;left:25px;right:236px;font-size:8px}
+  .rail-line,.art-caption,.rail-hint,#legend,#source-label .svg-small,#loads .svg-small,#unit-overview-label,#anatomy-labels .svg-small,#end-orbit .svg-small{display:none}
   .svg-label{font-size:18px;letter-spacing:.5px}
+  .actions{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:12px;width:100%;max-width:360px}
   .cta{min-width:0;flex:1 1 0;white-space:nowrap;font-size:11px;padding:12px 10px}
+  .stage{height:65svh}.static-art{height:200px}
+}
+@media(max-width:700px)and (max-height:740px){
+  .motion-ready .art{top:8%;height:33%}
+  .motion-ready .chapter-inner,.motion-ready .chapter:last-child .chapter-inner{top:45svh;max-height:calc(55svh - 48px)}
+  h1,h2{font-size:34px;margin-bottom:11px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.water-drift{animation:none!important}}
 </style>
-<link rel="stylesheet" href="assets/styles.v8.css">
+<link rel="stylesheet" href="assets/styles.v9.css">
 <script>if(!/[?&]static(?:=|&|$)/.test(location.search))document.documentElement.classList.add('motion-ready')</script>
 </head>
 <body>
@@ -151,12 +213,14 @@ p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;ma
 <a class="header-contact" href="#contact">Let’s talk<svg class="icon-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
 <main>
-<section class="hero-section" id="horizon" aria-labelledby="title-1">
-<div class="hero-stage" aria-hidden="true">
+<div class="experience" id="story">
+<div class="stage" aria-hidden="true">
 <svg class="art" id="art" viewBox="0 0 1100 850" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <symbol id="traced-landscape" viewBox="-2 -2 772 124" fill-rule="evenodd"><g fill="currentColor"><path d="M-.5 71L10 66.5l29-18L63.5 40 63 30.5 52.5 30l9-9-5.5-.5-.5-1.5 8-8-5-2L67-.5 76.5 10l-5 1 8 9-7 1 10 9L72 30.5v6l24-9 16-2 20 5 30 12h5l30-6 25-10 18-1 11-3h17l31 13 33 7 29 11h15l20-6h19l18 4 34 12 25 2 28 8L542.5 70 541 66.5l-9.5-.5 9-8-.5-1.5-5.5-.5 8-8-5-1 8.5-9.5 8.5 9.5-5 1 7 8-6 1 9 9-8.5 .5-1 6 23 9 16 4 1.5-1.5-1.5-3.5-6.5-.5 7-7-5-1 6-6-4-1 6.5-7.5 5.5 5.5 1 2-3 2 5 5-5 1 7 7-6.5 .5-1.5 1.5 1 4L612 89.5l14 13 7 1 7-6 6-2 36-5 11 4 12 11 10-4h9l15 9 13-1 6 2 9.5 7.5L0 119.5z"/></g><g fill="var(--art-secondary,currentColor)" opacity="var(--art-detail-opacity,.55)"><path d="M164.5 43L197 36.5l25-10 18-1 11-3h17l31 13 33 7 29 11h15l20-6h19l18 4 34 12 25 2L523.5 74 489 87.5h-22l-22 6h-16l-28-5-30-1-59-15h-45l-16-5-25-12-36-4z"/></g></symbol>
+<symbol id="traced-enclosure" viewBox="-2 -2 772 523" fill-rule="evenodd"><g id="enclosure-mass" fill="currentColor"><path d="M1.5 86L197-.5 766.5 56 753 64.5l-169 84-510-53zM587.5 156l180-90v314L588 477.5zM-.5 97L9 96.5 293.5 128v318l-1.5 1.5L-.5 416zM301.5 129l278 29-.5 317.5L301.5 448zM41.5 147v18l1.5 1.5 184 18 19.5 .5 1-16-1.5-1.5zM41.5 188v18l5.5 1.5L246.5 226l-.5-18.5zM41.5 229v18l5.5 1.5L246.5 267v-18l-5.5-1.5zM42.5 428l82.5 7.5 .5 30.5-3.5 3.5h-3l-76-9zM489.5 473l90.5 8.5 .5 32.5-5.5 4.5-85-9z"/></g><g fill="var(--art-secondary,currentColor)" opacity="var(--art-detail-opacity,.55)"><path d="M1.5 86L197-.5 766.5 56 753 64.5l-169 84-510-53zM587.5 156l180-90v314L588 477.5zM42.5 428l82.5 7.5 .5 30.5-3.5 3.5h-3l-76-9zM489.5 473l90.5 8.5 .5 32.5-5.5 4.5-85-9z"/></g></symbol>
 <radialGradient id="sun-warm" cx="50%" cy="100%" r="100%"><stop stop-color="var(--gas)" stop-opacity=".8"/><stop offset="1" stop-color="var(--gas)" stop-opacity="0"/></radialGradient><clipPath id="sun-clip"><path d="M262 318A286 286 0 0 1 834 318Z"/></clipPath><clipPath id="reflection-clip"><path d="M150 342H950V345H150ZM150 351H950V354H150ZM150 361H950V365H150ZM150 373H950V376H150ZM150 384H950V386H150Z"/></clipPath>
+<symbol id="tree" viewBox="0 0 28 75"><path d="M14 0 5 22H10L1 43H8L0 61H12V75H16V61H28L20 43H27L18 22H23Z" fill="currentColor"/></symbol>
 </defs>
 <g id="sky">
 <g transform="translate(0 60)"><g clip-path="url(#sun-clip)"><circle class="sun-disc" cx="548" cy="318" r="286" fill="url(#sun-warm)"/></g>
@@ -179,32 +243,95 @@ p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;ma
 <path class="water-line water-drift" d="M199 658C310 635 377 670 481 646S668 663 773 640 858 638 909 625" opacity=".35"/>
 <path class="water-line" d="M270 683C385 662 420 691 533 676S697 682 805 664" opacity=".25"/>
 <g class="soft-line" opacity=".6"><path d="M878 640c9-5 28-5 37 0m-45 5c14 8 40 8 53 0m-63 5c19 11 53 11 71 0"/></g><g id="detail-buoy"><path d="m888 636 9-5 9 5-9 5Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="1"/><path d="M897 634v-16m-4 4h8" class="ink-line" opacity=".65"/><circle cx="897" cy="616" r="2" fill="var(--gas)"/></g></g>
+<g id="ground" class="technical">
+<path d="M112 522 563 306 1003 515 550 739Z" fill="var(--land)" opacity=".38"/>
+<path d="M112 522 563 306 1003 515 550 739ZM112 533 550 750 1003 527" class="soft-line" opacity=".65"/>
+<path d="m220 470 439 216m-328-269 440 215m-329-268 440 214M226 578 675 360M335 632 785 412M441 686 895 465" class="soft-line" opacity=".18"/>
+<path d="M153 498 141 504 153 510M962 493 975 499 962 505M535 722 550 730 565 723" class="soft-line"/>
+<g fill="var(--fg)" opacity=".45"><circle cx="563" cy="306" r="2"/><circle cx="112" cy="522" r="2"/><circle cx="1003" cy="515" r="2"/><circle cx="550" cy="739" r="2"/></g>
+<g class="soft-line" opacity=".38"><path d="M126 551c38 13 53 35 84 42s44 27 76 33m-129-58c28 12 35 27 62 33s39 22 61 27"/></g><g class="soft-line" opacity=".65"><path d="m340 584 110 54m-106-69 110 54m-108-42 15-7m1 15 15-7m1 15 15-7m1 15 15-7m1 15 15-7m1 15 15-7m1 15 15-7"/><path d="m467 644 13 6 13-6m-13 6v7"/></g></g>
+<g id="site-trees" class="technical" opacity="0" color="var(--line)"><use href="#tree" x="196" y="344" width="23" height="64"/><use href="#tree" x="225" y="326" width="28" height="76"/><use href="#tree" x="255" y="350" width="18" height="50"/><use href="#tree" x="844" y="358" width="21" height="57"/><use href="#tree" x="870" y="337" width="27" height="73"/></g>
+<g id="source" class="technical">
+<path d="M169 486 220 458 301 497 246 526Z" fill="var(--surface)" class="ink-line"/>
+<path d="M177 424V481C177 499 218 499 218 481V424M230 448V499C230 515 268 515 268 499V448" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.3"/>
+<ellipse cx="197.5" cy="424" rx="20.5" ry="10" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.3"/><ellipse cx="249" cy="448" rx="19" ry="9" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.3"/>
+<path d="M197 414V401H215M249 439V428H263M218 468 233 475M269 487 292 498" class="ink-line"/>
+<path d="M182 448Q197 456 213 450M235 469Q249 476 264 471" class="soft-line"/>
+<circle cx="291" cy="498" r="4" fill="var(--gas)"/>
+<g id="source-label"><path d="M197 402V370H178" class="soft-line"/><text x="174" y="365" text-anchor="end" class="svg-label">SITE GAS</text><text x="174" y="382" text-anchor="end" class="svg-label svg-small">Suitability comes first</text></g>
+<g class="ink-line" opacity=".7"><path d="M273 485v-12l11-6 10 5v20m-10-25v-8m-5 0h10"/><circle cx="284" cy="456" r="4" fill="var(--surface)"/><path d="m281 453 6 6m-6 0 6-6M181 482l-5 9m37-9 5 10M233 500l-5 9m35-8 5 10"/></g></g>
+<g id="loads" class="technical">
+<g id="monitoring-device"><path d="M780 538 824 516 873 540 830 563Z" fill="var(--surface)" class="ink-line"/><path d="M780 538v55l50 25v-55m0 55 43-22v-56" fill="var(--surface)" class="ink-line"/><path d="m790 550 28 14v19l-28-14Z" fill="var(--bg)" stroke="var(--line)"/><path id="monitor-trace" d="M797 560l5 2 3-4 3 9 4-3" class="power-line" opacity="0"/><path d="M848 528v-42" class="ink-line"/><path id="monitor-signal" d="M838 481a14 14 0 0 1 20 0m-25-6a22 22 0 0 1 30 0" class="ink-line" opacity="0"/><circle id="windows" cx="848" cy="486" r="3" fill="var(--power)" opacity="0"/></g>
+<path d="M668 568 704 550 727 561V611L691 630 668 619Z" fill="var(--surface)" class="ink-line"/><path d="M668 568 691 580 727 561M691 580V630" class="soft-line"/><circle id="control-light" cx="706" cy="584" r="3" fill="var(--power)" opacity=".15"/>
+<path d="M858 351V322H896M900 620V655H928" class="soft-line"/><text x="902" y="325" class="svg-label svg-small">FIELD MONITORING</text><text x="934" y="659" class="svg-label svg-small">ILLUSTRATIVE</text>
+<g><path d="m947 496 9-5 10 5-10 5Z" fill="var(--surface)" stroke="var(--line)"/><path d="M956 495v-85m-7 11 14-7m-7 26 8 4m-8 32-6 17m6-17 6 17" class="ink-line" opacity=".65"/><path d="m950 409 6-3 6 3-6 3Z" fill="var(--fg)"/><circle cx="964" cy="444" r="2" fill="var(--gas)"/><path d="m946 505 11 5 12-6" class="soft-line" opacity=".4"/></g></g>
+<path id="gas-held" d="M291 498C313 508 331 509 350 503C369 497 384 488 402 479C420 470 438 464 458 461" class="gas-line" opacity="0"/>
+<g id="unit" class="technical">
+<path d="M405 515 561 434 758 528 603 615Z" fill="var(--bg)" opacity=".5"/>
+<path d="M417 516 561 441 745 529 601 604ZM417 524 601 612 745 537" class="soft-line"/>
+<g id="unit-inside" opacity="0">
+<g id="stage-connectors" opacity="0"><path d="M495 480 510 470 525 458" class="gas-line"/><path d="M600 478 615 485 638 500" class="power-line"/><circle id="stage-gas-pulse" r="3" fill="var(--gas)"/><rect id="stage-power-pulse" width="6" height="6" rx="1" fill="var(--power)"/></g>
+<g id="output-layer"><path d="M620 485 658 466 710 491 672 511Z" fill="var(--surface)" stroke="var(--fg)"/><path d="M620 485v30l52 26v-30m0 30 38-19v-31" fill="var(--surface)" stroke="var(--fg)"/><path d="m630 484 28-14 42 20-28 14Zm9-4 42 20m-34-24 42 20" class="soft-line"/><circle cx="684" cy="513" r="3" fill="var(--power)"/></g>
+<g id="conversion-layer"><path d="M500 435 550 410 625 447 575 473Z" fill="var(--surface)" stroke="var(--fg)"/><path d="M500 435v38l75 38v-38m0 38 50-26v-38" fill="var(--surface)" stroke="var(--fg)"/><path d="m510 435 40-20 64 32-40 20Zm9-4 64 32m-55-36 64 32m-55-36 64 32m-55-36 64 32" class="soft-line"/><circle cx="594" cy="478" r="3" fill="var(--power)"/></g>
+<g id="handling-layer"><path d="M412 455 457 432 503 454V491L460 514 412 490Z" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.3"/><path d="M412 455 460 478 503 454M460 478V514" class="soft-line"/><path d="M423 467 449 480M423 476 449 489M423 485 449 498" class="gas-line"/><circle cx="480" cy="475" r="3" fill="var(--gas)"/></g>
+<g id="lid"><path d="M429 404 567 334 726 411 589 481Z" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.4"/><path d="M429 411 589 488 726 418M589 481V488" class="soft-line"/><path d="m480 402 84-43 101 49-82 42Z" class="soft-line"/><path d="m538 397 30-15 37 18-30 15Z" class="soft-line"/></g>
+</g>
+<g id="unit-shell"><use href="#traced-enclosure" x="405" y="322" width="340" height="282"/><path d="M588 565 621 549" class="soft-line"/><circle cx="626" cy="546" r="2" fill="var(--power)"/><g fill="var(--fg)" opacity=".65"><circle cx="454" cy="459" r="2"/><circle cx="478" cy="470" r="2"/><circle cx="558" cy="510" r="2"/><circle cx="608" cy="532" r="2"/><circle cx="672" cy="500" r="2"/><circle cx="708" cy="483" r="2"/></g><g class="soft-line" opacity=".7"><path d="m455 478 62 30m-62-23 62 30m-62-23 62 30m-62-23 62 30M634 529l40-20m-40 26 40-20m-40 26 40-20"/></g><g class="soft-line" opacity=".7"><path d="m438 550-13 7 31 15m80 39 30 14 14-8m49-30 15-8-31-15"/><path d="m463 581 30 14m-24-18 30 14m-24-18 30 14"/></g></g>
+<g id="unit-overview-label"><path d="M610 336V304H684" class="soft-line"/><text x="690" y="307" class="svg-label svg-small">INTEGRATED FUEL-CELL UNIT</text></g>
+</g>
+<g id="anatomy-labels" opacity="0">
+<path d="M457 432 332 393H243M550 410 735 356H816M684 513 760 593H860" class="soft-line"/>
+<circle cx="457" cy="432" r="3" fill="var(--gas)"/><circle cx="550" cy="410" r="3" fill="var(--fg)"/><circle cx="684" cy="513" r="3" fill="var(--power)"/>
+<text x="239" y="384" text-anchor="end" class="svg-label">01 / GAS HANDLING</text><text x="822" y="347" class="svg-label">02 / CONVERSION</text><text x="866" y="586" class="svg-label" text-anchor="middle">03 / OUTPUT</text>
+<path d="M355 305V288H374M782 288H801V305M355 600V618H374M782 618H801V600" class="soft-line" opacity=".5"/>
+<text x="580" y="666" text-anchor="middle" class="svg-label svg-small">FUNCTIONS & CONNECTIONS · NOT AN ENGINEERING DRAWING</text>
+</g>
+<g id="electrical" opacity="0"><path id="branch-one" d="M693 524 743 549 788 527 819 542" class="power-line" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="branch-two" d="M743 549 743 568 707 586" class="power-line" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="pump-port" cx="819" cy="542" r="3" fill="var(--power)"/><rect id="control-port" x="703" y="582" width="7" height="7" rx="1" fill="var(--power)"/><rect id="pump-pulse" width="5" height="5" fill="var(--power)"/><rect id="control-pulse" width="5" height="5" fill="var(--power)"/></g>
 <path id="thread-under" d="M64 600C193 566 301 618 413 583C525 548 640 601 753 574C866 547 922 580 1027 551" fill="none" stroke="var(--bg)" stroke-width="7" opacity=".7"/>
 <path id="thread" d="M64 600C193 566 301 618 413 583C525 548 640 601 753 574C866 547 922 580 1027 551" class="gas-line" stroke-width="1.5"/>
+<g id="signals" class="signals" opacity="0"><circle id="pulse0" r="4"/><circle id="pulse1" r="3"/><circle id="pulse2" r="3"/><rect id="epulse0" width="7" height="7" rx="1"/><rect id="epulse1" width="6" height="6" rx="1"/><rect id="epulse2" width="6" height="6" rx="1"/></g>
+<g id="legend" opacity="0"><circle cx="420" cy="785" r="3" fill="var(--gas)"/><text x="433" y="789" class="svg-label svg-small">GAS INPUT</text><rect x="596" y="782" width="6" height="6" fill="var(--power)"/><text x="612" y="789" class="svg-label svg-small">ELECTRICAL OUTPUT</text></g>
+<g id="end-bridge" opacity="0"><path d="M819 542C930 545 1000 620 1100 790" class="power-line"/></g>
 </g>
+<g id="end-orbit" opacity="0"><path d="M187 424A370 260 0 0 1 934 424" class="soft-line" stroke-dasharray="2 9"/><circle cx="548" cy="165" r="4" fill="var(--gas)"/><text x="548" y="133" text-anchor="middle" class="svg-label svg-small">FROM THE FIRST SYSTEM TO THE NEXT CONNECTION</text></g>
 </svg>
 </div>
-<div class="hero-inner">
+<div class="chapters">
+<section class="chapter" id="horizon" aria-labelledby="title-1"><div class="chapter-inner">
 <div class="eyebrow"><span class="number">01</span>Remote power</div>
 <h1 id="title-1"><span>Power from gas</span> <em>already on site.</em></h1>
 <p class="narrative">Serenity Power is developing fuel-cell systems that turn suitable gas available at remote industrial sites into electricity.</p>
 <div class="hero-proof" aria-label="Company highlights"><span>Origin<strong>U of T MS-SOFC</strong></span><span>Capital<strong>$2M CAD backed</strong></span><span>First pilot<strong>100 W field unit</strong></span></div>
 <a class="chapter-link" href="#anatomy-figure"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9m-4-4 4 4 4-4" fill="none" stroke="currentColor"/></svg>See how it works</a><a class="evidence-link" href="#progress">See progress &amp; funding</a>
+</div></section>
+<section class="chapter" id="resource" aria-labelledby="title-2"><div class="chapter-inner">
+<div class="eyebrow"><span class="number">02</span>The fuel</div>
+<h2 id="title-2"><span>Put site gas</span> <span>to steady work.</span></h2>
+<p class="narrative">Some remote sites have access to gas but still need dependable electricity. The right solution depends on the fuel, power demand and operating conditions.</p>
+<svg class="static-art" viewBox="0 0 500 200" role="img" aria-label="An illustrative gas route enters a conceptual integrated unit."><use href="#traced-landscape" x="0" y="40" width="490" height="140"/><path d="M30 160C140 180 190 130 270 140" class="gas-line"/><use href="#traced-enclosure" x="250" y="15" width="185" height="170"/></svg>
+</div></section>
+<section class="chapter" id="system" aria-labelledby="title-3"><div class="chapter-inner">
+<div class="eyebrow"><span class="number">03</span>The system</div>
+<h2 id="title-3"><span>Gas in.</span> <span>Electricity out.</span></h2>
+<p class="narrative">The system brings together gas handling, fuel-cell conversion and electrical output.</p>
+<svg class="static-art" viewBox="0 0 500 180" role="img" aria-label="Conceptual functions: gas handling, fuel-cell conversion, and electrical output."><path d="M20 90H470" class="gas-line"/><g fill="var(--bg)" stroke="var(--fg)"><rect x="30" y="52" width="125" height="76" rx="2"/><rect x="186" y="52" width="125" height="76" rx="2"/><rect x="342" y="52" width="125" height="76" rx="2"/></g><g fill="var(--fg)" text-anchor="middle" style="font-family:var(--font-sans)" font-size="13"><text x="92" y="94">Gas handling</text><text x="248" y="94">Conversion</text><text x="404" y="94">Electrical output</text></g></svg>
+</div></section>
+<section class="chapter" id="work" aria-labelledby="title-4"><div class="chapter-inner">
+<div class="eyebrow"><span class="number">04</span>The first application</div>
+<h2 id="title-4"><span>Power for</span> <span>remote monitoring.</span></h2>
+<p class="narrative">The first system is being developed for field monitoring and instrumentation. Each potential site needs an assessment of its fuel, electrical load and operating conditions.</p>
+<svg class="static-art" viewBox="0 0 500 220" role="img" aria-label="A conceptual system connects to a field monitoring enclosure."><use href="#traced-enclosure" x="20" y="10" width="170" height="160"/><path d="M160 145 240 185 330 140" class="power-line"/><path d="M320 120 360 100 400 120v55l-40 20-40-20Z" fill="var(--surface)" stroke="var(--fg)"/><path d="M320 120 360 140 400 120m-40 20v55m20-84V70m-10-6a14 14 0 0 1 20 0" class="ink-line"/><circle cx="380" cy="70" r="3" fill="var(--power)"/></svg>
+</div></section>
+<section class="chapter" id="development" aria-labelledby="title-5"><div class="chapter-inner">
+<div class="eyebrow"><span class="number">05</span>Development</div>
+<h2 id="title-5"><span>From research</span> <span>toward the field.</span></h2>
+<p class="narrative">Serenity is integrating its first system and preparing for field evaluation.</p>
+<a class="story-status story-status-end" href="#progress"><span class="status-dot"></span>100 W initial system in development</a>
+<div class="actions"><a class="cta primary" href="#technology">Technology &amp; targets<svg class="icon-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cta" href="#progress">Company progress<svg class="icon-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<svg class="static-art" viewBox="0 0 500 200" role="img" aria-label="Conceptual fuel-cell system in an illustrative remote landscape."><use href="#traced-landscape" x="0" y="65" width="500" height="125"/><use href="#traced-enclosure" x="190" y="0" width="180" height="175"/></svg>
+</div></section>
 </div>
-</section>
-<section class="parallax-band" id="system-band" data-mobile-pan="55" style="--edge-top:#112522;--edge-bottom:#f2f0e8;" aria-labelledby="band-system-title">
-<div class="parallax-sticky">
-<div class="band-canvas" aria-hidden="true">
-<img class="band-layer layer-scene" data-speed="0.24" src="assets/layers/s3-scene-3840.webp" alt="">
-<img class="band-layer layer-mid" data-speed="0.56" src="assets/layers/s3-mid-3840.webp" alt="">
-<img class="band-layer layer-near" data-speed="0.92" src="assets/layers/s3-near-3840.webp" alt="">
 </div>
-<div class="band-copy">
-<h2 id="band-system-title"><span>Gas in.</span> <span>Electricity out.</span></h2>
-<p class="narrative">Gas handling, solid oxide conversion, and regulated electrical output combined in one field unit.</p>
-</div>
-</div>
-</section>
 <section class="company-section paper" id="technology" aria-labelledby="technology-title">
 <svg class="connection-bridge" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path class="connection-bridge-path" d="M0 3C36 3 22 80 65 80H1000" pathLength="1"/></svg>
 <div class="section-top"><p class="kicker">Technology</p><span class="micro">Metal-supported SOFC architecture</span></div>
@@ -575,7 +702,9 @@ p.narrative{font-size:15px;line-height:1.8;color:var(--muted);max-width:370px;ma
 </section>
 </main>
 <footer class="site-footer ink"><a class="brand" href="#horizon"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 11Q15 3 27 11M3 17Q15 9 27 17M3 23Q15 15 27 23" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="brand-name">serenity<small>power</small></span></a><nav aria-label="Footer"><a href="https://www.linkedin.com/company/105534097/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="#progress">Progress</a><a href="#careers">Careers</a><a href="#horizon">Back to top</a></nav><p>© 2026 Serenity Power Inc. <span>Calgary &amp; Toronto · Systems in development</span></p></footer>
+<nav class="chapter-nav" aria-label="Story chapters"><a href="#horizon" data-label="Remote power" aria-label="Chapter 1: Remote power" aria-current="true"></a><a href="#resource" data-label="The fuel" aria-label="Chapter 2: The fuel"></a><a href="#system" data-label="The system" aria-label="Chapter 3: The system"></a><a href="#work" data-label="First application" aria-label="Chapter 4: First application"></a><a href="#development" data-label="Development" aria-label="Chapter 5: Development"></a></nav>
+<div class="footer-rail" aria-hidden="true"><div class="rail-left"><span class="rail-count"><span id="chapter-count">01</span> / 05</span><span class="rail-line"></span><span class="rail-hint" id="rail-hint">Scroll to learn more</span></div><span class="art-caption" id="art-caption">Conceptual illustration.<br>Technology in development.</span></div>
 <noscript><p style="padding:20px 6vw;font-size:12px;color:var(--muted)">Company information and contact links are available without JavaScript.</p></noscript>
-<script src="assets/app.v8.js" defer></script>
+<script src="assets/app.v9.js" defer></script>
 </body>
 </html>

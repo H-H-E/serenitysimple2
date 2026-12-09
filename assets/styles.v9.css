@@ -1758,7 +1758,7 @@ summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
 
 /* ==========================================================================
-   v7 Reintegrated SVG Hero & Distributed 3-Plane Parallax Bands
+   v9 Restored 2D Anatomy Story + Distributed 3-Plane Parallax Bands
    ========================================================================== */
 
 html, body {
@@ -1770,38 +1770,15 @@ html, body {
   transition: opacity .6s ease;
 }
 
-.hero-section {
-  position: relative;
-  min-height: 100svh;
-  background: var(--bg);
-  color: var(--fg);
-  display: flex;
-  align-items: center;
-  padding: calc(var(--header-height) + 22px) 4.5vw 64px;
-  overflow: hidden;
-}
-
-.hero-stage {
-  position: absolute;
-  inset: 0;
+.motion-ready body:not(.story-exit) .story-conduit,
+.motion-ready body:not(.story-exit) .story-rail {
+  opacity: 0;
   pointer-events: none;
 }
 
-.hero-stage .art {
-  position: absolute;
-  left: 36%;
-  top: 6%;
-  width: 66%;
-  height: 87%;
-  overflow: visible;
-  color: var(--fg);
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  width: 43%;
-  max-width: 560px;
+.motion-ready .story-conduit,
+.motion-ready .story-rail {
+  transition: opacity .24s ease, background-color .2s ease;
 }
 
 .motion-ready body.over-parallax .header {
@@ -1958,21 +1935,6 @@ html, body {
   border-color: #f0ede1;
 }
 
-@media (min-width: 1600px) {
-  .hero-stage .art { left: 37%; width: 62%; }
-  .hero-inner { max-width: 630px; }
-}
-
-@media (min-width: 1001px) and (max-width: 1440px) {
-  .hero-stage .art { left: 39%; width: 63%; }
-}
-
-@media (max-width: 1000px) and (min-width: 701px) {
-  .hero-section { padding: calc(var(--header-height) + 18px) 4vw 52px; }
-  .hero-inner { width: 46%; }
-  .hero-stage .art { left: 38%; width: 64%; }
-}
-
 @media (max-width: 760px) {
   .parallax-band {
     height: 120svh;
@@ -2011,35 +1973,6 @@ html, body {
   }
   .cover-wordmark span {
     font-size: clamp(64px, 19vw, 112px);
-  }
-}
-
-@media (max-width: 700px) {
-  .hero-section {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: calc(var(--header-height) + 8px) 25px 40px;
-    gap: 12px;
-  }
-  .hero-stage {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 31svh;
-    min-height: 205px;
-    max-height: 265px;
-  }
-  .hero-stage .art {
-    position: relative;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .hero-inner {
-    width: 100%;
-    max-width: none;
   }
 }
 
