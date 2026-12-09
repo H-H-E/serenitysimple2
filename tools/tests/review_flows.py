@@ -80,7 +80,7 @@ def review(browser, base, width, height, reduced, out):
     for selector in ("#art", "#title-1", ".hero-proof"):
         r = box(page, selector)
         assert r["y"] + r["height"] > 0 and r["y"] < height
-    assert page.locator(".parallax-band").count() == 5
+    assert page.locator(".parallax-band").count() == 4
     assert page.locator(".chapter-nav a").count() == 5
     expect(page.locator("#impact-figure")).to_be_attached()
     expect(page.locator("#scale-figure")).to_be_attached()

@@ -435,10 +435,9 @@ function buildLabBandMarkup() {
   const ring1 = K.ring(0, 0, 195, -45, P, 64);
   const ring2 = K.ring(0, 0, 145, -45, P, 48);
   const sceneSvg = `<svg class="band-layer layer-scene lab-svg" id="lab-scene-svg" data-speed="0.22" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><radialGradient id="lab-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#224137" stop-opacity="0.72"/><stop offset="55%" stop-color="#18312c" stop-opacity="0.35"/><stop offset="100%" stop-color="#112522" stop-opacity="0"/></radialGradient></defs>
-    <rect width="${W}" height="${H}" fill="#112522"/>
+    <defs><radialGradient id="lab-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#224137" stop-opacity="0.72"/><stop offset="55%" stop-color="#18312c" stop-opacity="0.32"/><stop offset="100%" stop-color="#112522" stop-opacity="0"/></radialGradient></defs>
     <g class="lab-stage-anchor">
-      <ellipse cx="1065" cy="512" rx="640" ry="420" fill="url(#lab-glow)"/>
+      <ellipse cx="1065" cy="512" rx="510" ry="370" fill="url(#lab-glow)"/>
       <g opacity="0.38">${K.lineSvg(backLines.join(''), { tone: 'faint' })}</g>
       <g opacity="0.55">${K.lineSvg(ring1 + ring2, { tone: 'lo', dashed: true })}</g>
     </g>
@@ -595,7 +594,7 @@ function buildLabBandMarkup() {
     <g class="lab-stage-anchor">${fuelFeed}${powerOut}</g>
   </svg>`;
 
-  return `<section class="parallax-band band-lab" id="lab-band" data-mobile-pan="-45" style="--edge-top:#112522;--edge-bottom:#f2f0e8;" aria-labelledby="band-lab-title">
+  return `<section class="parallax-band band-lab" id="lab-band" data-mobile-pan="-45" aria-labelledby="band-lab-title">
 <div class="parallax-sticky">
 <div class="band-canvas" aria-hidden="true">
 ${sceneSvg}
@@ -604,7 +603,7 @@ ${nearSvg}
 </div>
 <div class="band-copy">
 <h2 id="band-lab-title"><span>Metal-supported</span> <span>at the core.</span></h2>
-<p class="narrative">Replacing brittle ceramic bulk with a porous metal substrate allows rapid thermal cycling and rugged field durability.</p>
+<p class="narrative">Replacing brittle ceramic bulk with a porous metal substrate enables rapid thermal cycling and field durability.</p>
 </div>
 </div>
 </section>`;

@@ -641,7 +641,6 @@
   const rail = document.querySelector('.footer-rail');
   const storyEl = $('story');
   const siteNav = [...document.querySelectorAll('.global-nav a, .mobile-nav nav a, .header-contact')];
-  const railLinks = [...document.querySelectorAll('.story-rail a')];
   const trackedZones = [...document.querySelectorAll('main > .experience, main > section')];
   const bands = [...document.querySelectorAll('.parallax-band')];
   const labBand = document.getElementById('lab-band');
@@ -982,8 +981,7 @@
     }
   }
 
-  // --- Engine 2: Distributed Lower Parallax Bands + Unified Header/Rail Chrome ---
-  const CHAPTER_ANCHORS = ['horizon', 'technology', 'applications', 'impact', 'progress', 'company', 'contact'];
+  // --- Engine 2: Distributed Editorial Parallax Bands + Unified Header Chrome ---
   let pointerX = 0;
   let pointerY = 0;
   let targetX = 0;
@@ -992,17 +990,13 @@
 
   function updateChromeState() {
     const y = scrollY;
-    root.style.setProperty('--page-progress', clamp(y / maxScroll).toFixed(4));
-
     const probeY = y + Math.max(70, headerHeight + 28);
     let activeZone = storyEl || trackedZones[0];
-    let activeChapter = 'horizon';
 
     for (let i = 0; i < trackedZones.length; i += 1) {
       const top = trackedZones[i].getBoundingClientRect().top + y;
       if (top <= probeY) {
         activeZone = trackedZones[i];
-        if (CHAPTER_ANCHORS.includes(trackedZones[i].id)) activeChapter = trackedZones[i].id;
       }
     }
 
@@ -1018,12 +1012,6 @@
     siteNav.forEach((link) => {
       const match = activeHref && link.getAttribute('href') === activeHref;
       if (match) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-
-    railLinks.forEach((link) => {
-      const match = link.getAttribute('href') === `#${activeChapter}`;
-      if (match) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
   }
@@ -1046,7 +1034,6 @@
         }
         if (s.copy) {
           s.copy.style.setProperty('--copy-y', '0px');
-          s.copy.style.setProperty('--copy-o', '1');
         }
       });
       return;
@@ -1062,40 +1049,30 @@
     bandStates.forEach((s) => {
       if (!s.near) return;
       const rect = s.el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - vh);
-      const raw = (-rect.top) / travel;
-      const bp = Math.min(1.15, Math.max(-0.15, raw));
+      const raw = (vh - rect.top) / Math.max(1, vh + rect.height);
+      const bp = Math.min(1.05, Math.max(-0.05, raw));
       const centered = bp - 0.5;
 
       if (s.el === labBand) {
-        const exp = Math.min(1, Math.max(0, Math.sin(Math.min(1, Math.max(0, bp)) * Math.PI) * 1.18));
+        const exp = Math.min(1, Math.max(0, Math.sin(Math.min(1, Math.max(0, bp)) * Math.PI) * 1.15));
         labBand.style.setProperty('--explode', exp.toFixed(3));
       }
 
       if (s.copy) {
-        let copyO = 1;
-        let copyY = 0;
-        if (bp < 0.08) {
-          const t = Math.max(0, Math.min(1, (bp + 0.15) / 0.23));
-          copyO = 0.72 + t * 0.28;
-          copyY = (1 - t) * 12;
-        } else if (bp > 0.92) {
-          const t = Math.max(0, Math.min(1, (bp - 0.92) / 0.23));
-          copyO = 1 - t * 0.22;
-          copyY = -t * 10;
-        }
+        const enterT = Math.max(0, Math.min(1, (bp - 0.05) / 0.22));
+        const copyY = (1 - enterT) * 10;
         s.copy.style.setProperty('--copy-y', `${copyY.toFixed(1)}px`);
-        s.copy.style.setProperty('--copy-o', copyO.toFixed(3));
       }
 
+      const bh = rect.height;
       s.layers.forEach(({ img, speed, scale }) => {
-        const safeMarginX = Math.max(0, ((Math.max(vw, vh * 16 / 9) * (scale - 1)) / 2) - 2);
-        const safeMarginY = Math.max(0, ((Math.max(vh, vw * 9 / 16) * (scale - 1)) / 2) - 2);
+        const safeMarginX = Math.max(0, ((Math.max(vw, bh * 16 / 9) * (scale - 1)) / 2) - 2);
+        const safeMarginY = Math.max(0, ((Math.max(bh, vw * 9 / 16) * (scale - 1)) / 2) - 2);
 
         const panX = isMobile ? centered * s.mobilePan * (speed * 0.9) : 0;
         const ptrX = pointerX * speed * -14;
         const rawTx = panX + ptrX;
-        const rawTy = centered * speed * -52 + pointerY * speed * -10;
+        const rawTy = centered * speed * -46 + pointerY * speed * -10;
 
         const tx = Math.max(-safeMarginX, Math.min(safeMarginX, rawTx));
         const ty = Math.max(-safeMarginY, Math.min(safeMarginY, rawTy));
@@ -1105,7 +1082,7 @@
 
       if (s.wordmark) {
         const wx = pointerX * -12;
-        const wy = centered * -32 + pointerY * -8;
+        const wy = centered * -26 + pointerY * -8;
         s.wordmark.style.setProperty('--wx', `${wx.toFixed(1)}px`);
         s.wordmark.style.setProperty('--wy', `${wy.toFixed(1)}px`);
       }

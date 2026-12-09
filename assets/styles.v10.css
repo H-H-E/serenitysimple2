@@ -252,10 +252,10 @@
   margin: 0 0 14px;
 }
 .company-section p {
-  font-size: 14px;
-  line-height: 1.82;
+  font-size: 15.5px;
+  line-height: 1.72;
   color: var(--muted);
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   text-wrap: pretty;
 }
 .company-section p.lead {
@@ -1354,7 +1354,7 @@ summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .inquiry-col h3 { font-family: var(--font-display); font-size: 28px; font-weight: 400; letter-spacing: -.02em; margin: 10px 0 8px; }
 .inquiry-col > p { font-size: 13px; margin-bottom: 24px; }
 .inquiry-form { display: grid; gap: 18px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .field label {
   display: block;
   font: 10px var(--font-label);
@@ -1373,8 +1373,9 @@ summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   padding: 11px 12px;
-  font: 13px/1.5 var(--font-sans);
-  min-height: 44px;
+  font: 14px/1.5 var(--font-sans);
+  min-height: 46px;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 .field textarea { min-height: 108px; resize: vertical; }
 .field input:focus-visible,
@@ -1551,7 +1552,7 @@ summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
     margin-bottom: 21px;
   }
   .company-section h2 em { letter-spacing: -.025em; }
-  .company-section p { font-size: 13px; line-height: 1.8; }
+  .company-section p { font-size: 14.5px; line-height: 1.72; }
   .company-section p.lead { font-size: 17px; line-height: 1.6; }
   .text-link { min-height: 44px; padding: 10px 0; }
   .technology-grid, .applications-grid, .development-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -1770,17 +1771,6 @@ html, body {
   transition: opacity .6s ease;
 }
 
-.motion-ready body:not(.story-exit) .story-conduit,
-.motion-ready body:not(.story-exit) .story-rail {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.motion-ready .story-conduit,
-.motion-ready .story-rail {
-  transition: opacity .24s ease, background-color .2s ease;
-}
-
 .motion-ready body.over-parallax .header {
   --bg: #112522;
   --fg: #f0ede1;
@@ -1795,17 +1785,24 @@ html, body {
 }
 
 .parallax-band {
+  --band-h: clamp(480px, 70svh, 740px);
   position: relative;
-  height: 145svh;
+  height: var(--band-h);
+  overflow: hidden;
   background: #142222;
   color: #f0ede1;
+  border-top: 1px solid rgba(240, 237, 225, .14);
+  border-bottom: 1px solid rgba(240, 237, 225, .14);
   z-index: 1;
 }
 
+.parallax-band.band-horizon {
+  --band-h: clamp(520px, 76svh, 800px);
+}
+
 .parallax-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: relative;
+  height: 100%;
   overflow: hidden;
   background: #142222;
 }
@@ -1820,8 +1817,8 @@ html, body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(max(100vw, 100dvh * 16 / 9) * var(--scale, 1.08));
-  height: calc(max(100vh, 100dvh, 100vw * 9 / 16) * var(--scale, 1.08));
+  width: calc(max(100vw, var(--band-h) * 16 / 9) * var(--scale, 1.08));
+  height: calc(max(var(--band-h), 100vw * 9 / 16) * var(--scale, 1.08));
   object-fit: cover;
   max-width: none;
   pointer-events: none;
@@ -1829,9 +1826,9 @@ html, body {
   will-change: transform;
 }
 
-.layer-scene { z-index: 1; --scale: 1.06; }
-.layer-mid { z-index: 3; --scale: 1.09; }
-.layer-near { z-index: 4; --scale: 1.12; }
+.layer-scene { z-index: 1; --scale: 1.08; }
+.layer-mid { z-index: 3; --scale: 1.12; }
+.layer-near { z-index: 4; --scale: 1.16; }
 
 .motion-ready .parallax-band:not(.is-near) .band-layer {
   visibility: hidden;
@@ -1840,7 +1837,7 @@ html, body {
 .cover-wordmark {
   position: absolute;
   z-index: 2;
-  top: clamp(19%, 23vh, 27%);
+  top: clamp(72px, 14%, 130px);
   left: 50%;
   transform: translate3d(calc(-50% + var(--wx, 0px)), var(--wy, 0px), 0);
   pointer-events: none;
@@ -1853,7 +1850,7 @@ html, body {
   font-family: "Serenity Wordmark", var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(72px, 12vw, 188px);
+  font-size: clamp(64px, 10vw, 156px);
   line-height: .9;
   letter-spacing: -.04em;
   color: rgba(240, 237, 225, .92);
@@ -1864,12 +1861,12 @@ html, body {
   position: absolute;
   z-index: 6;
   left: 4.5vw;
-  bottom: clamp(46px, 7.5vh, 84px);
+  bottom: clamp(42px, 7%, 72px);
   max-width: min(470px, 86vw);
 }
 
 .parallax-band.band-pos-top .band-copy {
-  top: calc(var(--header-height) + clamp(32px, 6vh, 68px));
+  top: clamp(48px, 8%, 76px);
   bottom: auto;
 }
 
@@ -1891,11 +1888,11 @@ html, body {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(34px, 4.3vw, 64px);
+  font-size: clamp(32px, 3.8vw, 54px);
   line-height: 1.05;
   letter-spacing: -.03em;
   color: #f0ede1;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   text-wrap: balance;
   text-shadow: 0 2px 18px rgba(17, 37, 34, .38);
 }
@@ -1905,10 +1902,10 @@ html, body {
 }
 
 .band-copy .narrative {
-  font-size: 15px;
-  line-height: 1.72;
+  font-size: 16px;
+  line-height: 1.64;
   color: #f0ede1;
-  max-width: 390px;
+  max-width: 410px;
   margin: 0;
   text-wrap: pretty;
   text-shadow: 0 1px 12px rgba(17, 37, 34, .4);
@@ -1937,7 +1934,10 @@ html, body {
 
 @media (max-width: 760px) {
   .parallax-band {
-    height: 120svh;
+    --band-h: clamp(440px, 68svh, 580px);
+  }
+  .parallax-band.band-horizon {
+    --band-h: clamp(480px, 72svh, 620px);
   }
   .parallax-band.band-pos-top .band-copy {
     top: auto;
@@ -1965,26 +1965,24 @@ html, body {
     content: " ";
   }
   .band-copy .narrative {
-    font-size: 14px;
-    line-height: 1.62;
+    font-size: 15px;
+    line-height: 1.6;
   }
   .cover-wordmark {
-    top: 20svh;
+    top: clamp(56px, 14%, 96px);
   }
   .cover-wordmark span {
-    font-size: clamp(64px, 19vw, 112px);
+    font-size: clamp(56px, 16vw, 96px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .parallax-band {
-    height: 100svh;
-    min-height: 620px;
+    height: var(--band-h);
   }
   .parallax-sticky {
     position: relative;
-    height: 100svh;
-    min-height: 620px;
+    height: 100%;
   }
   .band-layer {
     --tx: 0px !important;
@@ -1997,14 +1995,12 @@ html, body {
 }
 
 html.reduced-motion .parallax-band {
-  height: 100svh;
-  min-height: 620px;
+  height: var(--band-h);
 }
 
 html.reduced-motion .parallax-sticky {
   position: relative;
-  height: 100svh;
-  min-height: 620px;
+  height: 100%;
 }
 
 html.reduced-motion .band-layer {
@@ -2028,13 +2024,12 @@ html.reduced-motion #detail-buoy {
 }
 
 html:not(.motion-ready) .parallax-band {
-  height: auto;
+  height: var(--band-h);
 }
 
 html:not(.motion-ready) .parallax-sticky {
   position: relative;
-  height: min(82svh, 740px);
-  min-height: 480px;
+  height: 100%;
 }
 
 html:not(.motion-ready) .parallax-band .band-layer {
@@ -2054,36 +2049,35 @@ html:not(.motion-ready) .parallax-band .band-layer {
 
 
 /* ==========================================================================
-   v8 Full-Site Scrollytelling Chrome, Atmospheric Dissolves & Iso Figures
+   v10 Editorial Refinement, Whisper Vignettes & Iso Figures
    ========================================================================== */
 
-/* Seamless atmospheric top/bottom gradient dissolves per parallax band */
+/* Whisper-light top/bottom edge vignette per editorial plate */
 .parallax-sticky::before,
 .parallax-sticky::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  height: 44px;
+  height: 36px;
   pointer-events: none;
   z-index: 5;
 }
 
 .parallax-sticky::before {
   top: 0;
-  background: linear-gradient(180deg, var(--edge-top, #112522) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(17, 37, 34, .28) 0%, transparent 100%);
 }
 
 .parallax-sticky::after {
   bottom: 0;
-  background: linear-gradient(0deg, var(--edge-bottom, #112522) 0%, transparent 100%);
+  background: linear-gradient(0deg, rgba(17, 37, 34, .28) 0%, transparent 100%);
 }
 
 /* Scroll-choreographed band caption settle */
 .band-copy {
   transform: translate3d(0, var(--copy-y, 0px), 0);
-  opacity: var(--copy-o, 1);
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 /* Subtle section entrance reveal */
@@ -2100,150 +2094,13 @@ html:not(.motion-ready) .story-reveal {
   transform: translateY(0);
 }
 
-/* Persistent desktop scrollytelling energy conduit (left) & chapter rail (right) */
-.story-conduit,
-.story-rail {
-  display: none;
-}
-
-@media (min-width: 1240px) {
-  .motion-ready .story-conduit {
-    display: block;
-    position: fixed;
-    left: 1.6vw;
-    top: 108px;
-    bottom: 44px;
-    width: 1px;
-    z-index: 14;
-    pointer-events: none;
-    background: rgba(240, 237, 225, .14);
-    transition: background-color .2s ease;
-  }
-
-  .motion-ready body.reading .story-conduit {
-    background: rgba(34, 58, 48, .16);
-  }
-
-  .motion-ready body.reading.reading-ink .story-conduit,
-  .motion-ready body.over-parallax .story-conduit {
-    background: rgba(240, 237, 225, .16);
-  }
-
-  .story-conduit-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: calc(var(--page-progress, 0) * 100%);
-    background: linear-gradient(180deg, #cfa56d 0%, #cede8d 100%);
-  }
-
-  .story-conduit-dot {
-    position: absolute;
-    left: -3px;
-    top: calc(var(--page-progress, 0) * 100% - 3px);
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #cede8d;
-    box-shadow: 0 0 10px rgba(206, 222, 141, .55);
-  }
-
-  .motion-ready .story-rail {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    position: fixed;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 15;
-    --rail-bg: #112522;
-    --rail-fg: #f0ede1;
-    --rail-line: rgba(240, 237, 225, .34);
-    --rail-accent: #cfa56d;
-  }
-
-  .motion-ready body.reading .story-rail {
-    --rail-bg: #f2f0e8;
-    --rail-fg: #223a30;
-    --rail-line: rgba(34, 58, 48, .3);
-    --rail-accent: #97602c;
-  }
-
-  .motion-ready body.reading.reading-mineral .story-rail {
-    --rail-bg: #c0cfba;
-    --rail-fg: #1d372b;
-    --rail-line: rgba(29, 55, 43, .34);
-    --rail-accent: #835529;
-  }
-
-  .motion-ready body.reading.reading-ink .story-rail,
-  .motion-ready body.over-parallax .story-rail {
-    --rail-bg: #112522;
-    --rail-fg: #f0ede1;
-    --rail-line: rgba(240, 237, 225, .36);
-    --rail-accent: #cfa56d;
-  }
-
-  .story-rail a {
-    position: relative;
-    width: 34px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  .story-rail a::after {
-    content: "";
-    width: 10px;
-    height: 1px;
-    background: var(--rail-line);
-    transition: width .22s ease, background-color .2s ease;
-  }
-
-  .story-rail a:hover::after {
-    width: 16px;
-    background: var(--rail-fg);
-  }
-
-  .story-rail a[aria-current="true"]::after {
-    width: 22px;
-    height: 1.5px;
-    background: var(--rail-accent);
-  }
-
-  .story-rail a::before {
-    content: attr(data-label);
-    position: absolute;
-    right: 40px;
-    white-space: nowrap;
-    padding: 5px 9px;
-    background: var(--rail-bg);
-    color: var(--rail-fg);
-    border: 1px solid var(--rail-line);
-    font: 10px var(--font-label);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .15s ease;
-  }
-
-  .story-rail a:hover::before,
-  .story-rail a:focus-visible::before {
-    opacity: 1;
-  }
-}
-
 /* ==========================================================================
-   Isometric Story Plates (FIG. 02 Impact, FIG. 03 Scale, Band 5 MS-SOFC Lab)
+   Isometric Story Plates (FIG. 02 Impact, FIG. 03 Scale, Band 3 MS-SOFC Lab)
    ========================================================================== */
 
 .iso-story-plate {
-  margin: 26px 0 32px;
-  max-width: 100%;
+  margin: 28px 0 34px;
+  max-width: 880px;
 }
 
 .iso-story-plate .stage-tabs {
@@ -2513,9 +2370,9 @@ html:not(.motion-ready) .story-reveal {
   stroke: var(--anatomy-lit);
 }
 
-/* Band 5: Exploded MS-SOFC Stack Diorama */
+/* Band 3: Exploded MS-SOFC Stack Diorama */
 .parallax-band.band-lab {
-  height: 155svh;
+  --band-h: clamp(540px, 78svh, 820px);
   background: #112522;
   --anatomy-paper: #162e29;
   --anatomy-top: #26483e;
@@ -2543,6 +2400,13 @@ html:not(.motion-ready) .story-reveal {
   object-fit: initial;
 }
 
+@media (min-width: 761px) {
+  .band-lab .band-layer.lab-svg {
+    width: min(100vw, calc(var(--band-h) * 16 / 9));
+    height: var(--band-h);
+  }
+}
+
 .band-lab .lab-stack-layer {
   transform: translate3d(
     calc(var(--explode, 0) * var(--dx, 0px)),
@@ -2558,7 +2422,7 @@ html:not(.motion-ready) .story-reveal {
 
 @media (max-width: 760px) {
   .parallax-band.band-lab {
-    height: 125svh;
+    --band-h: clamp(500px, 74svh, 640px);
   }
   .band-lab .lab-stage-anchor {
     transform-origin: 800px 450px;
@@ -2580,8 +2444,6 @@ html:not(.motion-ready) .story-reveal {
 
 @media (prefers-reduced-motion: reduce) {
   .parallax-band.band-lab {
-    height: 100svh;
-    min-height: 620px;
     --explode: 0.78 !important;
   }
   .band-copy {
