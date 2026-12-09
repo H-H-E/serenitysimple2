@@ -434,7 +434,7 @@ function buildLabBandMarkup() {
   }
   const ring1 = K.ring(0, 0, 195, -45, P, 64);
   const ring2 = K.ring(0, 0, 145, -45, P, 48);
-  const sceneSvg = `<svg class="band-layer layer-scene lab-svg" id="lab-scene-svg" data-speed="0.22" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const sceneSvg = `<svg class="band-layer layer-scene lab-svg" id="lab-scene-svg" data-speed="0.22" data-ptr="0.22" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs><radialGradient id="lab-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#224137" stop-opacity="0.72"/><stop offset="55%" stop-color="#18312c" stop-opacity="0.32"/><stop offset="100%" stop-color="#112522" stop-opacity="0"/></radialGradient></defs>
     <g class="lab-stage-anchor">
       <ellipse cx="1065" cy="512" rx="510" ry="370" fill="url(#lab-glow)"/>
@@ -571,7 +571,7 @@ function buildLabBandMarkup() {
     )
     .join('');
 
-  const midSvg = `<svg class="band-layer layer-mid lab-svg" id="lab-mid-svg" data-speed="0.50" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const midSvg = `<svg class="band-layer layer-mid lab-svg" id="lab-mid-svg" data-speed="0.50" data-ptr="-0.45" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="lab-stage-anchor"><g class="lab-stack-group" id="lab-stack-group">${explodedGroups}</g></g>
   </svg>`;
 
@@ -590,7 +590,7 @@ function buildLabBandMarkup() {
     ends: 'both',
     size: 2.0,
   });
-  const nearSvg = `<svg class="band-layer layer-near lab-svg" id="lab-near-svg" data-speed="0.86" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const nearSvg = `<svg class="band-layer layer-near lab-svg" id="lab-near-svg" data-speed="0.86" data-ptr="-1.05" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="lab-stage-anchor">${fuelFeed}${powerOut}</g>
   </svg>`;
 

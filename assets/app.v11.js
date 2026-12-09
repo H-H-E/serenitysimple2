@@ -648,8 +648,20 @@
   const bandStates = bands.map((bandEl) => {
     const layers = [...bandEl.querySelectorAll('.band-layer')].map((img) => {
       const speed = parseFloat(img.dataset.speed || '0.5');
-      const scale = parseFloat(getComputedStyle(img).getPropertyValue('--scale') || '1.08');
-      return { img, speed, scale };
+      const ptr = parseFloat(img.dataset.ptr ?? String(-speed));
+      const scale = parseFloat(getComputedStyle(img).getPropertyValue('--scale') || '1.10');
+      const anchors = (img.dataset.anchor || '').split(/\s+/).filter(Boolean);
+      return {
+        img,
+        speed,
+        ptr,
+        scale,
+        anchorLeft: anchors.includes('left'),
+        anchorRight: anchors.includes('right'),
+        anchorTop: anchors.includes('top'),
+        anchorBottom: anchors.includes('bottom'),
+        dof: img.dataset.dof === '1',
+      };
     });
     return {
       el: bandEl,
@@ -1027,6 +1039,8 @@
         s.layers.forEach(({ img }) => {
           img.style.setProperty('--tx', '0px');
           img.style.setProperty('--ty', '0px');
+          img.style.setProperty('--zs', '1');
+          if (img.style.filter && img.style.filter !== 'none') img.style.filter = 'none';
         });
         if (s.wordmark) {
           s.wordmark.style.setProperty('--wx', '0px');
@@ -1047,7 +1061,12 @@
     const isMobile = vw <= 760;
 
     bandStates.forEach((s) => {
-      if (!s.near) return;
+      if (!s.near) {
+        s.layers.forEach((l) => {
+          if (l.dof && l.img.style.filter && l.img.style.filter !== 'none') l.img.style.filter = 'none';
+        });
+        return;
+      }
       const rect = s.el.getBoundingClientRect();
       const raw = (vh - rect.top) / Math.max(1, vh + rect.height);
       const bp = Math.min(1.05, Math.max(-0.05, raw));
@@ -1065,24 +1084,36 @@
       }
 
       const bh = rect.height;
-      s.layers.forEach(({ img, speed, scale }) => {
-        const safeMarginX = Math.max(0, ((Math.max(vw, bh * 16 / 9) * (scale - 1)) / 2) - 2);
-        const safeMarginY = Math.max(0, ((Math.max(bh, vw * 9 / 16) * (scale - 1)) / 2) - 2);
+      s.layers.forEach(({ img, speed, ptr, scale, anchorLeft, anchorRight, anchorTop, anchorBottom, dof }) => {
+        const safeMarginX = Math.max(0, ((Math.max(vw, bh * 16 / 9) * scale - vw) / 2) - 2);
+        const safeMarginY = Math.max(0, ((Math.max(bh, vw * 9 / 16) * scale - bh) / 2) - 2);
 
         const panX = isMobile ? centered * s.mobilePan * (speed * 0.9) : 0;
-        const ptrX = pointerX * speed * -14;
+        const ptrX = isMobile ? 0 : pointerX * ptr * 18;
         const rawTx = panX + ptrX;
-        const rawTy = centered * speed * -46 + pointerY * speed * -10;
+        const rawTy = centered * speed * -68 + (isMobile ? 0 : pointerY * ptr * 12);
 
-        const tx = Math.max(-safeMarginX, Math.min(safeMarginX, rawTx));
-        const ty = Math.max(-safeMarginY, Math.min(safeMarginY, rawTy));
+        const minX = anchorLeft ? -safeMarginX * 1.6 : -safeMarginX;
+        const maxX = anchorRight ? safeMarginX * 1.6 : safeMarginX;
+        const minY = anchorTop ? -safeMarginY * 1.6 : -safeMarginY;
+        const maxY = anchorBottom ? safeMarginY * 1.6 : safeMarginY;
+
+        const tx = Math.max(minX, Math.min(maxX, rawTx));
+        const ty = Math.max(minY, Math.min(maxY, rawTy));
         img.style.setProperty('--tx', `${tx.toFixed(1)}px`);
         img.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+
+        if (dof) {
+          const zs = 1 + Math.abs(centered) * 0.032;
+          const blurPx = Math.min(2.2, Math.abs(centered) * 3.4);
+          img.style.setProperty('--zs', zs.toFixed(4));
+          img.style.filter = blurPx < 0.15 ? 'none' : `blur(${blurPx.toFixed(2)}px)`;
+        }
       });
 
       if (s.wordmark) {
-        const wx = pointerX * -12;
-        const wy = centered * -26 + pointerY * -8;
+        const wx = isMobile ? 0 : pointerX * -6;
+        const wy = centered * -22 + (isMobile ? 0 : pointerY * -4);
         s.wordmark.style.setProperty('--wx', `${wx.toFixed(1)}px`);
         s.wordmark.style.setProperty('--wy', `${wy.toFixed(1)}px`);
       }
@@ -1171,6 +1202,15 @@
   measure();
   renderStory();
   renderBands();
+
+  const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 250));
+  scheduleIdle(() => {
+    bands.forEach((b) => {
+      b.querySelectorAll('img.band-layer').forEach((img) => {
+        if (typeof img.decode === 'function') img.decode().catch(() => {});
+      });
+    });
+  });
 
   document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', measure));
   if ('ResizeObserver' in window) {

@@ -1817,18 +1817,21 @@ html, body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(max(100vw, var(--band-h) * 16 / 9) * var(--scale, 1.08));
-  height: calc(max(var(--band-h), 100vw * 9 / 16) * var(--scale, 1.08));
+  width: calc(max(100vw, var(--band-h) * 16 / 9) * var(--scale, 1.10));
+  height: calc(max(var(--band-h), 100vw * 9 / 16) * var(--scale, 1.10));
   object-fit: cover;
   max-width: none;
   pointer-events: none;
-  transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0);
+  transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0) scale(var(--zs, 1));
+}
+
+.parallax-band.is-near .band-layer {
   will-change: transform;
 }
 
-.layer-scene { z-index: 1; --scale: 1.08; }
-.layer-mid { z-index: 3; --scale: 1.12; }
-.layer-near { z-index: 4; --scale: 1.16; }
+.layer-scene { z-index: 1; --scale: 1.10; }
+.layer-mid { z-index: 3; --scale: 1.13; }
+.layer-near { z-index: 4; --scale: 1.18; }
 
 .motion-ready .parallax-band:not(.is-near) .band-layer {
   visibility: hidden;
@@ -1837,7 +1840,7 @@ html, body {
 .cover-wordmark {
   position: absolute;
   z-index: 2;
-  top: clamp(72px, 14%, 130px);
+  top: clamp(78px, 16%, 140px);
   left: 50%;
   transform: translate3d(calc(-50% + var(--wx, 0px)), var(--wy, 0px), 0);
   pointer-events: none;
@@ -1850,7 +1853,7 @@ html, body {
   font-family: "Serenity Wordmark", var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(64px, 10vw, 156px);
+  font-size: clamp(64px, min(11.5vw, 17.5dvh), 172px);
   line-height: .9;
   letter-spacing: -.04em;
   color: rgba(240, 237, 225, .92);
@@ -1860,7 +1863,7 @@ html, body {
 .band-copy {
   position: absolute;
   z-index: 6;
-  left: 4.5vw;
+  left: clamp(28px, 5.2vw, 84px);
   bottom: clamp(42px, 7%, 72px);
   max-width: min(470px, 86vw);
 }
@@ -1888,7 +1891,7 @@ html, body {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(32px, 3.8vw, 54px);
+  font-size: clamp(30px, min(3.8vw, 6.2dvh), 54px);
   line-height: 1.05;
   letter-spacing: -.03em;
   color: #f0ede1;
@@ -1987,6 +1990,8 @@ html, body {
   .band-layer {
     --tx: 0px !important;
     --ty: 0px !important;
+    --zs: 1 !important;
+    filter: none !important;
   }
   .cover-wordmark {
     --wx: 0px !important;
@@ -2006,6 +2011,8 @@ html.reduced-motion .parallax-sticky {
 html.reduced-motion .band-layer {
   --tx: 0px !important;
   --ty: 0px !important;
+  --zs: 1 !important;
+  filter: none !important;
 }
 
 html.reduced-motion .cover-wordmark {
