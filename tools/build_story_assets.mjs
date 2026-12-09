@@ -434,9 +434,9 @@ function buildLabBandMarkup() {
   }
   const ring1 = K.ring(0, 0, 195, -45, P, 64);
   const ring2 = K.ring(0, 0, 145, -45, P, 48);
-  const sceneSvg = `<svg class="band-layer layer-scene lab-svg" id="lab-scene-svg" data-speed="0.22" data-ptr="0.22" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const sceneSvg = `<svg class="band-layer layer-scene band-full-svg iso-stage-svg lab-svg" id="lab-scene-svg" data-speed="0.22" data-ptr="0.22" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs><radialGradient id="lab-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#224137" stop-opacity="0.72"/><stop offset="55%" stop-color="#18312c" stop-opacity="0.32"/><stop offset="100%" stop-color="#112522" stop-opacity="0"/></radialGradient></defs>
-    <g class="lab-stage-anchor">
+    <g class="lab-stage-anchor iso-stage-anchor">
       <ellipse cx="1065" cy="512" rx="510" ry="370" fill="url(#lab-glow)"/>
       <g opacity="0.38">${K.lineSvg(backLines.join(''), { tone: 'faint' })}</g>
       <g opacity="0.55">${K.lineSvg(ring1 + ring2, { tone: 'lo', dashed: true })}</g>
@@ -571,8 +571,8 @@ function buildLabBandMarkup() {
     )
     .join('');
 
-  const midSvg = `<svg class="band-layer layer-mid lab-svg" id="lab-mid-svg" data-speed="0.50" data-ptr="-0.45" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g class="lab-stage-anchor"><g class="lab-stack-group" id="lab-stack-group">${explodedGroups}</g></g>
+  const midSvg = `<svg class="band-layer layer-mid iso-stage-svg lab-svg" id="lab-mid-svg" data-speed="0.50" data-ptr="-0.45" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="lab-stage-anchor iso-stage-anchor"><g class="lab-stack-group" id="lab-stack-group">${explodedGroups}</g></g>
   </svg>`;
 
   // --- Plane 3: Near Precision Alignment Framing & Flow Traces (strictly right side) ---
@@ -590,11 +590,11 @@ function buildLabBandMarkup() {
     ends: 'both',
     size: 2.0,
   });
-  const nearSvg = `<svg class="band-layer layer-near lab-svg" id="lab-near-svg" data-speed="0.86" data-ptr="-1.05" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g class="lab-stage-anchor">${fuelFeed}${powerOut}</g>
+  const nearSvg = `<svg class="band-layer layer-near iso-stage-svg lab-svg" id="lab-near-svg" data-speed="0.86" data-ptr="-1.05" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="lab-stage-anchor iso-stage-anchor">${fuelFeed}${powerOut}</g>
   </svg>`;
 
-  return `<section class="parallax-band band-lab" id="lab-band" data-mobile-pan="-45" aria-labelledby="band-lab-title">
+  return `<section class="parallax-band band-svg-plate band-lab" id="lab-band" data-mobile-pan="-45" aria-labelledby="band-lab-title">
 <div class="parallax-sticky">
 <div class="band-canvas" aria-hidden="true">
 ${sceneSvg}
@@ -609,13 +609,426 @@ ${nearSvg}
 </section>`;
 }
 
+// ============================================================================
+// Pure-SVG 3-Plane Parallax Band Builders (Zero Raster Cutout Halos)
+// ============================================================================
+function spruceSilhouette(cx, baseY, height, width) {
+  const tiers = 6;
+  const ptsL = [[cx, baseY - height]];
+  const ptsR = [];
+  for (let i = 1; i <= tiers; i += 1) {
+    const t = i / tiers;
+    const yOuter = baseY - height * (1 - t * 0.88);
+    const yInner = yOuter - height * 0.055;
+    const halfW = width * 0.5 * (0.2 + 0.82 * Math.pow(t, 0.92));
+    ptsR.push([cx + halfW, yOuter], [cx + halfW * 0.44, yInner]);
+    ptsL.unshift([cx - halfW * 0.44, yInner], [cx - halfW, yOuter]);
+  }
+  const all = [...ptsL, [cx - width * 0.06, baseY], [cx + width * 0.06, baseY], ...ptsR.reverse()];
+  return `M${all.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} Z`;
+}
+
+function boughSilhouette(x0, y0, len, angleDeg, spread) {
+  const rad = (angleDeg * Math.PI) / 180;
+  const dx = Math.cos(rad);
+  const dy = Math.sin(rad);
+  const nx = -dy;
+  const ny = dx;
+  const ptsA = [[x0, y0]];
+  const ptsB = [];
+  const segs = 7;
+  for (let i = 1; i <= segs; i += 1) {
+    const t = i / segs;
+    const taper = Math.sin(t * Math.PI * 0.92) * spread;
+    const px = x0 + dx * len * t;
+    const py = y0 + dy * len * t;
+    const inPx = x0 + dx * len * (t - 0.04);
+    const inPy = y0 + dy * len * (t - 0.04);
+    ptsA.push([px + nx * taper, py + ny * taper], [inPx + nx * taper * 0.42, inPy + ny * taper * 0.42]);
+    ptsB.unshift([inPx - nx * taper * 0.42, inPy - ny * taper * 0.42], [px - nx * taper * 0.9, py - ny * taper * 0.9]);
+  }
+  const tip = [x0 + dx * (len * 1.05), y0 + dy * (len * 1.05)];
+  const poly = [...ptsA, tip, ...ptsB];
+  return `M${poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} Z`;
+}
+
+function buildFuelBandMarkup() {
+  const W = 1600;
+  const H = 900;
+  const baseUnit = K.fitProjection(
+    K.boxCorners({ x: -135, y: -115, w: 270, d: 230 }, -20, 145),
+    880,
+    720,
+    { pad: 36, headroom: 12, azimuth: 44, elevation: 28 }
+  );
+  const P = {
+    origin: [1065, 515],
+    scale: baseUnit.scale * 0.94,
+    azimuth: 44,
+    elevation: 28,
+  };
+
+  // Plane 1: Dusk slate sky, distant northern horizon ridges & isometric pad datum grid
+  const padGrid = [];
+  for (let i = -210; i <= 210; i += 42) {
+    padGrid.push(K.lineOnTop([-210, i], [210, i], -16, P));
+    padGrid.push(K.lineOnTop([i, -210], [i, 210], -16, P));
+  }
+  const horizonTrees = [
+    spruceSilhouette(860, 748, 92, 34),
+    spruceSilhouette(910, 748, 118, 40),
+    spruceSilhouette(1355, 748, 108, 38),
+    spruceSilhouette(1410, 748, 134, 46),
+    spruceSilhouette(1468, 748, 96, 36),
+    spruceSilhouette(1530, 748, 122, 42),
+  ].join(' ');
+
+  const sceneSvg = `<svg class="band-layer layer-scene band-full-svg" id="fuel-scene-svg" data-speed="0.18" data-ptr="0.28" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="fuel-sky-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f1f22"/>
+        <stop offset="56%" stop-color="#193336"/>
+        <stop offset="82%" stop-color="#254242"/>
+        <stop offset="100%" stop-color="#132524"/>
+      </linearGradient>
+      <radialGradient id="fuel-pad-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#2c4e4a" stop-opacity="0.58"/>
+        <stop offset="62%" stop-color="#1a3433" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#132524" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#fuel-sky-grad)"/>
+    <path d="M0 726 Q340 698 720 718 T1600 704 L1600 900 L0 900 Z" fill="#142929"/>
+    <path d="${horizonTrees}" fill="#112322"/>
+    <path d="M0 748 Q460 738 960 746 T1600 740 L1600 900 L0 900 Z" fill="#10201f"/>
+    <g class="iso-stage-anchor">
+      <ellipse cx="1065" cy="520" rx="500" ry="340" fill="url(#fuel-pad-glow)"/>
+      <g opacity="0.34">${K.lineSvg(padGrid.join(''), { tone: 'faint' })}</g>
+      <g opacity="0.48">${K.lineSvg(K.ring(0, 0, 175, -16, P, 60), { tone: 'lo', dashed: true })}</g>
+    </g>
+  </svg>`;
+
+  // Plane 2: Handcrafted 4-tone isometric wellhead separator & metering header
+  const padPlan = { x: -124, y: -98, w: 248, d: 196, r: 8 };
+  const padTicks = K.topTicks(-105, 105, 15, 3, 86, 0, [3, 6], P, 'x');
+  const midScene = makeScene(P);
+
+  midScene.add(0, 0, -8, K.solidSvg(K.slabOf(padPlan, -16, 16, P, 8, 2.0), {
+    tone: 'mid',
+    crease: 'lo',
+    halo: true,
+    inner:
+      K.lineSvg(padTicks.minor, { tone: 'faint' }) +
+      K.lineSvg(padTicks.major, { tone: 'lo' }) +
+      K.dotsSvg(K.pointsAt(K.corners(padPlan, 12).map(([x, y]) => [x, y, 0]), P), { size: 1.4, tone: 'hi' }),
+  }), -10);
+
+  // Vertical gas separator drum + collar welds + vent dome
+  midScene.add(-52, -30, 56, K.solidSvg(K.cylinder(-52, -30, 32, 0, 114, P, 36, 1.8), {
+    tone: 'hi',
+    crease: 'mid',
+    halo: true,
+    inner: K.lineSvg(K.ringSeam(K.circleRing(-52, -30, 32, 36), 38, P) + K.ringSeam(K.circleRing(-52, -30, 32, 36), 76, P), { tone: 'lo' }),
+  }));
+  midScene.add(-52, -30, 122, K.solidSvg(K.cylinder(-52, -30, 12, 114, 18, P, 24, 0.9), { tone: 'lit', lit: true, crease: 'mid' }), 4);
+
+  // Metered regulation manifold block & isolation handwheel + gauge dial
+  const manifoldPlan = { x: 8, y: -12, w: 84, d: 52, r: 5 };
+  midScene.add(50, 14, 24, K.solidSvg(K.slabOf(manifoldPlan, 0, 48, P, 6, 1.4), {
+    tone: 'lit',
+    lit: true,
+    crease: 'mid',
+    inner: K.lineSvg(K.planOutline({ x: 16, y: -4, w: 68, d: 36, r: 3 }, 48, P, 4), { tone: 'hi' }),
+  }), 2);
+  midScene.add(28, 12, 58, K.solidSvg(K.cylinder(28, 12, 12, 48, 16, P, 24, 0.8), {
+    tone: 'hi',
+    crease: 'mid',
+    inner: K.lineSvg(K.radialTicks(28, 12, 9.5, 12, 3, 64, [2.2, 4.2], P).major, { tone: 'power' }),
+  }), 6);
+  midScene.add(68, 22, 56, K.solidSvg(K.cylinder(68, 22, 10, 48, 10, P, 20, 0.6), { tone: 'hi', crease: 'mid' }), 5);
+
+  // Secondary telemetry tap cabinet
+  midScene.add(-58, 46, 26, K.solidSvg(K.slabOf({ x: -82, y: 26, w: 48, d: 40, r: 4 }, 0, 52, P, 6, 1.2), {
+    tone: 'hi',
+    crease: 'mid',
+    inner: K.dotsSvg(K.dotGrid(-74, 34, 3, 3, 10, 52, P), { size: 1.0, tone: 'mid' }),
+  }), 3);
+
+  const midSvg = `<svg class="band-layer layer-mid iso-stage-svg" id="fuel-mid-svg" data-speed="0.58" data-ptr="-0.55" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="iso-stage-anchor">${midScene.render()}</g>
+  </svg>`;
+
+  // Plane 3: Flowing amber gas supply traces + foreground datum ticks
+  const supplyIn = K.wireSvg(K.iso([-150, -30, 12], P), K.iso([-52, -30, 16], P), {
+    via: [K.iso([-104, -30, 12], P)],
+    tone: 'gas',
+    flow: true,
+    ends: 'both',
+    size: 2.2,
+  });
+  const headerPipe = K.wireSvg(K.iso([-20, -24, 42], P), K.iso([14, 10, 42], P), {
+    via: [K.iso([14, -24, 42], P)],
+    tone: 'gas',
+    flow: true,
+    ends: 'both',
+    size: 2.0,
+  });
+  const outletRun = K.wireSvg(K.iso([76, 38, 12], P), K.iso([145, 78, 8], P), {
+    via: [K.iso([118, 38, 10], P)],
+    tone: 'power',
+    flow: true,
+    ends: 'both',
+    size: 2.0,
+  });
+
+  const nearSvg = `<svg class="band-layer layer-near iso-stage-svg" id="fuel-near-svg" data-speed="1.15" data-ptr="-1.45" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="iso-stage-anchor">${supplyIn}${headerPipe}${outletRun}</g>
+  </svg>`;
+
+  return `<section class="parallax-band band-svg-plate band-fuel band-pos-top" id="fuel-band" data-mobile-pan="-60" aria-labelledby="band-fuel-title">
+<div class="parallax-sticky">
+<div class="band-canvas" aria-hidden="true">
+${sceneSvg}
+${midSvg}
+${nearSvg}
+</div>
+<div class="band-copy">
+<h2 id="band-fuel-title"><span>Where the fuel</span> <span>already lives.</span></h2>
+<p class="narrative">Designed for unstaffed wellheads and gathering sites beyond the distribution grid.</p>
+</div>
+</div>
+</section>`;
+}
+
+function buildFieldBandMarkup() {
+  const W = 1600;
+  const H = 900;
+  const baseUnit = K.fitProjection(
+    K.boxCorners({ x: -135, y: -110, w: 270, d: 220 }, -20, 155),
+    880,
+    720,
+    { pad: 36, headroom: 12, azimuth: 44, elevation: 28 }
+  );
+  const P = {
+    origin: [1065, 520],
+    scale: baseUnit.scale * 0.94,
+    azimuth: 44,
+    elevation: 28,
+  };
+
+  const rangeRings = [135, 195, 255].map((r) => K.ring(0, 0, r, -14, P, 64)).join('');
+  const sceneSvg = `<svg class="band-layer layer-scene band-full-svg" id="field-scene-svg" data-speed="0.18" data-ptr="0.28" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="field-sky-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f211f"/>
+        <stop offset="58%" stop-color="#18342f"/>
+        <stop offset="86%" stop-color="#22453d"/>
+        <stop offset="100%" stop-color="#112522"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#field-sky-grad)"/>
+    <path d="M0 718 Q420 676 860 706 T1600 688 L1600 900 L0 900 Z" fill="#132a26"/>
+    <path d="${spruceSilhouette(820, 746, 84, 32)} ${spruceSilhouette(872, 746, 114, 42)} ${spruceSilhouette(1480, 746, 126, 44)} ${spruceSilhouette(1542, 746, 98, 34)}" fill="#0e201d"/>
+    <path d="M0 746 Q520 732 1040 744 T1600 738 L1600 900 L0 900 Z" fill="#10221f"/>
+    <g class="iso-stage-anchor">
+      <g opacity="0.44">${K.lineSvg(rangeRings, { tone: 'lo', dashed: true })}</g>
+    </g>
+  </svg>`;
+
+  const midScene = makeScene(P);
+  const skidPlan = { x: -130, y: -102, w: 260, d: 204, r: 8 };
+  midScene.add(0, 0, -7, K.solidSvg(K.slabOf(skidPlan, -14, 14, P, 8, 1.8), {
+    tone: 'mid',
+    crease: 'lo',
+    halo: true,
+    inner: K.dotsSvg(K.pointsAt(K.corners(skidPlan, 12).map(([x, y]) => [x, y, 0]), P), { size: 1.4, tone: 'hi' }),
+  }), -10);
+
+  // Serenity 100 W MS-SOFC field enclosure left-rear
+  const genPlan = { x: -84, y: -42, w: 92, d: 78, r: 6 };
+  const louvers = [];
+  for (let ly = -28; ly <= 18; ly += 11.5) {
+    louvers.push(K.lineOnTop([-72, ly], [-6, ly], 84, P));
+  }
+  midScene.add(-38, -3, 42, K.solidSvg(K.slabOf(genPlan, 0, 84, P, 8, 1.6), {
+    tone: 'hi',
+    crease: 'mid',
+    halo: true,
+    inner: K.lineSvg(louvers.join(''), { tone: 'lo' }),
+  }));
+  // Tall brushed exhaust flue above Serenity enclosure
+  midScene.add(-64, -18, 110, K.solidSvg(K.cylinder(-64, -18, 9, 84, 52, P, 24, 0.8), { tone: 'hi', crease: 'mid' }), 4);
+  midScene.add(-64, -18, 140, K.solidSvg(K.cylinder(-64, -18, 12, 136, 6, P, 24, 0.5), { tone: 'lit', lit: true, crease: 'mid' }), 5);
+
+  // SCADA instrumentation & antenna cabinet right-front
+  const scadaPlan = { x: 34, y: 14, w: 58, d: 48, r: 5 };
+  midScene.add(63, 38, 32, K.solidSvg(K.slabOf(scadaPlan, 0, 64, P, 6, 1.3), {
+    tone: 'lit',
+    lit: true,
+    crease: 'mid',
+    inner: K.lineSvg(K.planOutline({ x: 41, y: 21, w: 44, d: 34, r: 3 }, 64, P, 4), { tone: 'hi' }),
+  }), 3);
+  midScene.add(63, 38, 68, K.solidSvg(K.cylinder(63, 38, 7, 64, 9, P, 20, 0.5), { tone: 'power', lit: true, crease: 'hi' }), 6);
+  midScene.add(63, 38, 115, K.solidSvg(K.cylinder(63, 38, 2.4, 73, 78, P, 16, 0.3), { tone: 'hi', crease: 'mid' }), 7);
+
+  const midSvg = `<svg class="band-layer layer-mid iso-stage-svg" id="field-mid-svg" data-speed="0.58" data-ptr="-0.55" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="iso-stage-anchor">${midScene.render()}</g>
+  </svg>`;
+
+  // Plane 3: Power link + amber fuel supply + RF telemetry rings from mast tip
+  const dcRun = K.wireSvg(K.iso([8, 18, 12], P), K.iso([34, 38, 12], P), {
+    via: [K.iso([20, 38, 12], P)],
+    tone: 'power',
+    flow: true,
+    ends: 'both',
+    size: 2.2,
+  });
+  const gasFeed = K.wireSvg(K.iso([-142, -16, 10], P), K.iso([-84, -16, 10], P), {
+    tone: 'gas',
+    flow: true,
+    ends: 'both',
+    size: 2.0,
+  });
+  const mastTip = K.iso([63, 38, 151], P);
+  const rfArcs = [18, 32, 48]
+    .map((r, idx) => `<circle cx="${mastTip[0].toFixed(1)}" cy="${mastTip[1].toFixed(1)}" r="${r}" fill="none" stroke="var(--anatomy-power)" stroke-width="1.2" opacity="${(0.65 - idx * 0.18).toFixed(2)}" stroke-dasharray="4 6"/>`)
+    .join('');
+
+  const nearSvg = `<svg class="band-layer layer-near iso-stage-svg" id="field-near-svg" data-speed="1.15" data-ptr="-1.45" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="iso-stage-anchor">
+      ${dcRun}${gasFeed}
+      <circle cx="${mastTip[0].toFixed(1)}" cy="${mastTip[1].toFixed(1)}" r="4" fill="var(--anatomy-power)"/>
+      ${rfArcs}
+    </g>
+  </svg>`;
+
+  return `<section class="parallax-band band-svg-plate band-field band-pos-top" id="field-band" data-mobile-pan="55" aria-labelledby="band-field-title">
+<div class="parallax-sticky">
+<div class="band-canvas" aria-hidden="true">
+${sceneSvg}
+${midSvg}
+${nearSvg}
+</div>
+<div class="band-copy">
+<h2 id="band-field-title"><span>Continuous power</span> <span>without combustion.</span></h2>
+<p class="narrative">Electrochemical conversion replaces loud, service-heavy engines at remote monitoring stations.</p>
+</div>
+</div>
+</section>`;
+}
+
+function buildHorizonBandMarkup() {
+  const W = 1600;
+  const H = 900;
+
+  // Compact granite-outcrop generator in lower-right shore of the 16:9 boreal horizon
+  const P = {
+    origin: [1100, 716],
+    scale: 1.55,
+    azimuth: 44,
+    elevation: 28,
+  };
+  const shoreGen = makeScene(P);
+  shoreGen.add(0, 0, 20, K.solidSvg(K.slabOf({ x: -34, y: -28, w: 68, d: 56, r: 5 }, 0, 56, P, 6, 1.4), {
+    tone: 'hi',
+    crease: 'mid',
+    halo: true,
+    inner: K.lineSvg(K.planOutline({ x: -24, y: -18, w: 48, d: 36, r: 3 }, 56, P, 4), { tone: 'lit' }),
+  }));
+  shoreGen.add(-12, -8, 68, K.solidSvg(K.cylinder(-12, -8, 5, 56, 22, P, 20, 0.5), { tone: 'hi', crease: 'mid' }), 3);
+  shoreGen.add(14, 14, 60, K.solidSvg(K.cylinder(14, 14, 4, 56, 6, P, 16, 0.4), { tone: 'power', lit: true, crease: 'hi' }), 4);
+
+  // Plane 1: Full-bleed boreal twilight gradient, mountain ridges & horizontal water shimmer
+  const ripples = [];
+  for (let i = 0; i < 8; i += 1) {
+    const y = 668 + i * 26;
+    const xStart = 320 + (i % 3) * 140;
+    const len = 180 + (i % 2) * 160;
+    ripples.push(`<line x1="${xStart}" y1="${y}" x2="${xStart + len}" y2="${y}" stroke="#2b4c45" stroke-width="1" opacity="${(0.32 - i * 0.025).toFixed(2)}"/>`);
+  }
+
+  const sceneSvg = `<svg class="band-layer layer-scene band-full-svg" id="horizon-scene-svg" data-speed="0.18" data-ptr="0.28" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="horizon-sky-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d1d1d"/>
+        <stop offset="52%" stop-color="#17312d"/>
+        <stop offset="68%" stop-color="#33382e"/>
+        <stop offset="74%" stop-color="#122723"/>
+        <stop offset="100%" stop-color="#0b1817"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#horizon-sky-grad)"/>
+    <path d="M0 578 Q240 532 520 558 T1060 544 T1600 562 L1600 660 L0 660 Z" fill="#132925" opacity="0.88"/>
+    <path d="M0 612 Q320 584 680 606 T1320 582 T1600 598 L1600 665 L0 665 Z" fill="#0f2320"/>
+    <rect y="655" width="${W}" height="245" fill="#0d1d1b"/>
+    ${ripples.join('')}
+  </svg>`;
+
+  // Plane 2: Right-shore spruce treeline & granite outcrop field unit (leaves left & center clean for serenity + copy)
+  const rightSpruces = [
+    spruceSilhouette(1235, 685, 195, 74),
+    spruceSilhouette(1298, 692, 245, 92),
+    spruceSilhouette(1365, 696, 175, 68),
+    spruceSilhouette(1432, 704, 340, 120),
+    spruceSilhouette(1505, 712, 420, 148),
+    spruceSilhouette(1572, 720, 310, 118),
+  ].join(' ');
+  const lampPos = K.iso([14, 14, 62], P);
+
+  const midSvg = `<svg class="band-layer layer-mid band-full-svg" id="horizon-mid-svg" data-speed="0.58" data-ptr="-0.55" data-anchor="right bottom" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="${rightSpruces}" fill="#0d1f1b"/>
+    <path d="M970 742 L1060 704 L1210 708 L1350 748 L1620 732 L1620 920 L920 920 Z" fill="#102420"/>
+    <g class="horizon-shore-unit">
+      <path d="M980 742 Q1120 712 1245 734 L1265 768 L970 768 Z" fill="#18312b"/>
+      ${shoreGen.render()}
+      <circle cx="${lampPos[0].toFixed(1)}" cy="${lampPos[1].toFixed(1)}" r="3.5" fill="#cede8d"/>
+    </g>
+  </svg>`;
+
+  // Plane 3: Clean pure-vector foreground pine framing silhouettes along outer lower corners (zero raster green halo)
+  const nearBoughs = [
+    boughSilhouette(-40, 560, 210, 18, 44),
+    boughSilhouette(-35, 645, 195, 10, 40),
+    boughSilhouette(-30, 815, 240, -14, 48),
+    boughSilhouette(1640, 590, 245, 164, 52),
+    boughSilhouette(1640, 725, 260, 172, 54),
+    boughSilhouette(1640, 845, 220, 190, 44),
+  ].join(' ');
+
+  const nearSvg = `<svg class="band-layer layer-near band-full-svg" id="horizon-near-svg" data-speed="1.15" data-ptr="-1.45" data-anchor="bottom" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="${nearBoughs}" fill="#081412"/>
+  </svg>`;
+
+  return `<section class="parallax-band band-svg-plate band-horizon" id="horizon-band" data-mobile-pan="45" aria-labelledby="band-horizon-title">
+<div class="parallax-sticky">
+<div class="band-canvas" aria-hidden="true">
+${sceneSvg}
+<div class="cover-wordmark"><span>serenity</span></div>
+${midSvg}
+${nearSvg}
+</div>
+<div class="band-copy">
+<h2 id="band-horizon-title"><span>Built for</span> <span>continuous field duty.</span></h2>
+<p class="narrative">Engineered in Canada for long-run distributed power in remote winter climates.</p>
+<div class="band-actions"><a class="cta primary" href="#contact-form">Qualify a pilot site</a></div>
+</div>
+</div>
+</section>`;
+}
+
 const fig2Svg = buildImpactFigureSvg();
 const fig3Svg = buildScaleFigureSvg();
+const fuelBandHtml = buildFuelBandMarkup();
+const fieldBandHtml = buildFieldBandMarkup();
 const labBandHtml = buildLabBandMarkup();
+const horizonBandHtml = buildHorizonBandMarkup();
 
 fs.writeFileSync(path.join(OUT_DIR, 'fig2-impact.svg'), fig2Svg);
 fs.writeFileSync(path.join(OUT_DIR, 'fig3-scale.svg'), fig3Svg);
+fs.writeFileSync(path.join(OUT_DIR, 'fuel-band.html'), fuelBandHtml);
+fs.writeFileSync(path.join(OUT_DIR, 'field-band.html'), fieldBandHtml);
 fs.writeFileSync(path.join(OUT_DIR, 'lab-band.html'), labBandHtml);
+fs.writeFileSync(path.join(OUT_DIR, 'horizon-band.html'), horizonBandHtml);
 
 const fig2Card = `<figure class="technical-plate iso-story-plate" id="impact-figure" data-impact-mode="single" tabindex="0" aria-label="Interactive isometric comparison between a 15 cubic metre diesel generator and Serenity's 1 cubic metre SOFC unit. Toggle single-unit and fleet comparison.">
 <div class="plate-meta"><span>FIG. 02 / IMPACT COMPARISON</span><span class="plate-readout" id="fig2-readout" data-readout>1 UNIT · 77% FUEL SAVED · 8 t CO₂ / YR</span><span>MODELED BASELINE</span></div>
@@ -656,9 +1069,12 @@ function replaceMarker(src, startTag, endTag, payload) {
 if (html.includes('<!-- STORY-FIG-02 -->')) {
   html = replaceMarker(html, 'STORY-FIG-02', 'STORY-FIG-02', fig2Card);
   html = replaceMarker(html, 'STORY-FIG-03', 'STORY-FIG-03', fig3Card);
+  html = replaceMarker(html, 'STORY-FUEL-BAND', 'STORY-FUEL-BAND', fuelBandHtml);
+  html = replaceMarker(html, 'STORY-FIELD-BAND', 'STORY-FIELD-BAND', fieldBandHtml);
   html = replaceMarker(html, 'STORY-LAB-BAND', 'STORY-LAB-BAND', labBandHtml);
+  html = replaceMarker(html, 'STORY-HORIZON-BAND', 'STORY-HORIZON-BAND', horizonBandHtml);
   fs.writeFileSync(indexPath, html, 'utf8');
-  console.log('Generated assets/story/{fig2-impact.svg,fig3-scale.svg,lab-band.html} and injected all 3 markers into index.html.');
+  console.log('Generated assets/story/{fig2-impact.svg,fig3-scale.svg,fuel-band.html,field-band.html,lab-band.html,horizon-band.html} and injected all 6 markers into index.html.');
 } else {
-  console.log('Generated assets/story/{fig2-impact.svg,fig3-scale.svg,lab-band.html} (add markers to index.html then re-run to inject).');
+  console.log('Generated assets/story/{fig2-impact.svg,fig3-scale.svg,fuel-band.html,field-band.html,lab-band.html,horizon-band.html}.');
 }

@@ -673,6 +673,15 @@
     };
   });
 
+  const sectionStates = [...document.querySelectorAll('.company-section')].map((secEl) => {
+    const layers = [...secEl.querySelectorAll('.sp-layer')].map((layer) => ({
+      el: layer,
+      speed: parseFloat(layer.dataset.spSpeed || '0.2'),
+      ptr: parseFloat(layer.dataset.spPtr || '0.25'),
+    }));
+    return { el: secEl, layers, near: false };
+  }).filter((s) => s.layers.length > 0);
+
   // Reveal company section headings & cards cleanly as reader scrolls down (skip #anatomy-figure so anchor scroll-margin-top never shifts)
   document.querySelectorAll('.company-section .section-top, .company-section h2, .impact-spread, .development-grid').forEach((node) => {
     if (!node.closest('.experience')) node.classList.add('story-reveal');
@@ -1050,6 +1059,12 @@
           s.copy.style.setProperty('--copy-y', '0px');
         }
       });
+      sectionStates.forEach((s) => {
+        s.layers.forEach(({ el: spEl }) => {
+          spEl.style.setProperty('--spx', '0px');
+          spEl.style.setProperty('--spy', '0px');
+        });
+      });
       return;
     }
 
@@ -1119,6 +1134,19 @@
       }
     });
 
+    sectionStates.forEach((s) => {
+      if (!s.near) return;
+      const rect = s.el.getBoundingClientRect();
+      const raw = (vh - rect.top) / Math.max(1, vh + rect.height);
+      const spCentered = Math.min(1.05, Math.max(-0.05, raw)) - 0.5;
+      s.layers.forEach(({ el: spEl, speed, ptr }) => {
+        const spx = isMobile ? 0 : pointerX * ptr * 16;
+        const spy = spCentered * speed * -54 + (isMobile ? 0 : pointerY * ptr * 10);
+        spEl.style.setProperty('--spx', `${spx.toFixed(1)}px`);
+        spEl.style.setProperty('--spy', `${spy.toFixed(1)}px`);
+      });
+    });
+
     if (scaleFigure && !userPickedScale) {
       const r = scaleFigure.getBoundingClientRect();
       if (r.top < vh * 0.85 && r.bottom > 0) {
@@ -1141,7 +1169,7 @@
     const nearObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const state = bandStates.find((s) => s.el === entry.target);
+          const state = bandStates.find((s) => s.el === entry.target) || sectionStates.find((s) => s.el === entry.target);
           if (!state) return;
           state.near = entry.isIntersecting;
           state.el.classList.toggle('is-near', entry.isIntersecting);
@@ -1151,6 +1179,7 @@
       { threshold: 0, rootMargin: '85% 0px' }
     );
     bandStates.forEach((s) => nearObserver.observe(s.el));
+    sectionStates.forEach((s) => nearObserver.observe(s.el));
 
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -1182,6 +1211,7 @@
     }
   } else {
     bandStates.forEach((s) => { s.near = true; s.el.classList.add('is-near'); });
+    sectionStates.forEach((s) => { s.near = true; s.el.classList.add('is-near'); });
     document.querySelectorAll('.story-reveal').forEach((node) => node.classList.add('is-revealed'));
   }
 
@@ -1203,14 +1233,15 @@
   renderStory();
   renderBands();
 
-  const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 250));
-  scheduleIdle(() => {
-    bands.forEach((b) => {
-      b.querySelectorAll('img.band-layer').forEach((img) => {
+  const bandImgs = document.querySelectorAll('.parallax-band img.band-layer');
+  if (bandImgs.length) {
+    const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 250));
+    scheduleIdle(() => {
+      bandImgs.forEach((img) => {
         if (typeof img.decode === 'function') img.decode().catch(() => {});
       });
     });
-  });
+  }
 
   document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', measure));
   if ('ResizeObserver' in window) {

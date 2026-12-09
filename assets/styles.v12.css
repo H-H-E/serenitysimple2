@@ -161,13 +161,47 @@
   color-scheme: light;
 }
 .company-section {
+  position: relative;
+  overflow: hidden;
   contain: layout style;
   padding: 72px max(5vw, calc((100vw - 1240px) / 2)) 80px;
   scroll-margin-top: 86px;
 }
 .company-section > * { position: relative; z-index: 1; }
 .company-section > .connection-bridge,
-.company-section > .contact-contour { position: absolute; z-index: 0; }
+.company-section > .contact-contour,
+.company-section > .section-parallax-svg { position: absolute; z-index: 0; pointer-events: none; }
+.company-section > .section-parallax-svg { inset: 0; overflow: hidden; }
+.sp-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  pointer-events: none;
+  transform: translate3d(calc(-50% + var(--spx, 0px)), calc(-50% + var(--spy, 0px)), 0);
+}
+.company-section.is-near .sp-layer { will-change: transform; }
+.sp-line-lo { fill: none; stroke: #223a30; stroke-width: 1; opacity: .09; }
+.sp-line-mid { fill: none; stroke: #223a30; stroke-width: 1.1; opacity: .12; }
+.sp-line-accent { fill: none; stroke: #97602c; stroke-width: 1.2; opacity: .16; }
+.sp-dot { fill: #97602c; stroke: none; opacity: .34; }
+.company-section.mineral .sp-line-lo { stroke: #1d372b; opacity: .11; }
+.company-section.mineral .sp-line-mid { stroke: #1d372b; opacity: .15; }
+.company-section.mineral .sp-dot { fill: #1d372b; opacity: .38; }
+.company-section.ink .sp-line-lo { stroke: #f0ede1; opacity: .07; }
+.company-section.ink .sp-line-mid { stroke: #a6b7a8; opacity: .12; }
+.company-section.ink .sp-line-accent { stroke: #cede8d; opacity: .16; }
+.company-section.ink .sp-dot { fill: #cfa56d; opacity: .44; }
+html.reduced-motion .sp-layer,
+html:not(.motion-ready) .sp-layer {
+  --spx: 0px !important;
+  --spy: 0px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-layer { --spx: 0px !important; --spy: 0px !important; }
+}
 .paper {
   --bg: #f2f0e8;
   --fg: #223a30;
@@ -2186,7 +2220,7 @@ html:not(.motion-ready) .story-reveal {
 }
 
 .iso-story-figure .iso-svg,
-.band-lab .iso-svg {
+.band-svg-plate .iso-svg {
   display: block;
   width: 100%;
   height: auto;
@@ -2195,60 +2229,61 @@ html:not(.motion-ready) .story-reveal {
 
 .iso-story-figure .iso-svg path,
 .iso-story-figure .iso-svg circle,
-.band-lab .lab-svg path,
-.band-lab .lab-svg circle {
+.band-svg-plate .band-layer path,
+.band-svg-plate .band-layer circle,
+.band-svg-plate .band-layer line {
   vector-effect: non-scaling-stroke;
 }
 
 .iso-story-figure .iso-fill,
-.band-lab .iso-fill {
+.band-svg-plate .iso-fill {
   fill: var(--anatomy-paper);
   stroke: none;
 }
 
 .iso-story-figure .iso-solid[data-lit] > .iso-fill,
-.band-lab .iso-solid[data-lit] > .iso-fill {
+.band-svg-plate .iso-solid[data-lit] > .iso-fill {
   fill: var(--anatomy-face);
 }
 
 .iso-story-figure .iso-shade,
 .iso-story-figure .iso-top,
-.band-lab .iso-shade,
-.band-lab .iso-top {
+.band-svg-plate .iso-shade,
+.band-svg-plate .iso-top {
   stroke: none;
 }
 
 .iso-story-figure .iso-shade[data-shade="0"],
-.band-lab .iso-shade[data-shade="0"] { fill: var(--anatomy-shade-0); }
+.band-svg-plate .iso-shade[data-shade="0"] { fill: var(--anatomy-shade-0); }
 .iso-story-figure .iso-shade[data-shade="1"],
-.band-lab .iso-shade[data-shade="1"] { fill: var(--anatomy-shade-1); }
+.band-svg-plate .iso-shade[data-shade="1"] { fill: var(--anatomy-shade-1); }
 .iso-story-figure .iso-shade[data-shade="2"],
-.band-lab .iso-shade[data-shade="2"] { fill: var(--anatomy-shade-2); }
+.band-svg-plate .iso-shade[data-shade="2"] { fill: var(--anatomy-shade-2); }
 .iso-story-figure .iso-shade[data-shade="3"],
-.band-lab .iso-shade[data-shade="3"] { fill: var(--anatomy-shade-3); }
+.band-svg-plate .iso-shade[data-shade="3"] { fill: var(--anatomy-shade-3); }
 
 .iso-story-figure .iso-top,
-.band-lab .iso-top {
+.band-svg-plate .iso-top {
   fill: var(--anatomy-top);
 }
 
 .iso-story-figure .iso-solid[data-lit] > .iso-top,
-.band-lab .iso-solid[data-lit] > .iso-top {
+.band-svg-plate .iso-solid[data-lit] > .iso-top {
   fill: var(--anatomy-lit-top);
 }
 
 .iso-story-figure .iso-solid[data-lit] > .iso-shade,
-.band-lab .iso-solid[data-lit] > .iso-shade {
+.band-svg-plate .iso-solid[data-lit] > .iso-shade {
   fill: var(--anatomy-lit-shade);
 }
 
 .iso-story-figure .iso-solid[data-lit] > .iso-edge,
-.band-lab .iso-solid[data-lit] > .iso-edge {
+.band-svg-plate .iso-solid[data-lit] > .iso-edge {
   stroke: var(--anatomy-lit);
 }
 
 .iso-story-figure .iso-halo,
-.band-lab .iso-halo {
+.band-svg-plate .iso-halo {
   fill: var(--anatomy-halo);
   stroke: none;
   filter: blur(9px);
@@ -2257,7 +2292,7 @@ html:not(.motion-ready) .story-reveal {
 }
 
 .iso-story-figure .iso-line,
-.band-lab .iso-line {
+.band-svg-plate .iso-line {
   fill: none;
   stroke: var(--anatomy-lo);
   stroke-width: var(--anatomy-weight, .8px);
@@ -2266,45 +2301,45 @@ html:not(.motion-ready) .story-reveal {
 }
 
 .iso-story-figure .iso-line[data-tone="hi"],
-.band-lab .iso-line[data-tone="hi"] { stroke: var(--anatomy-hi); }
+.band-svg-plate .iso-line[data-tone="hi"] { stroke: var(--anatomy-hi); }
 .iso-story-figure .iso-line[data-tone="mid"],
-.band-lab .iso-line[data-tone="mid"] { stroke: var(--anatomy-mid); }
+.band-svg-plate .iso-line[data-tone="mid"] { stroke: var(--anatomy-mid); }
 .iso-story-figure .iso-line[data-tone="lo"],
-.band-lab .iso-line[data-tone="lo"] { stroke: var(--anatomy-lo); }
+.band-svg-plate .iso-line[data-tone="lo"] { stroke: var(--anatomy-lo); }
 .iso-story-figure .iso-line[data-tone="faint"],
-.band-lab .iso-line[data-tone="faint"] { stroke: var(--anatomy-faint); }
+.band-svg-plate .iso-line[data-tone="faint"] { stroke: var(--anatomy-faint); }
 .iso-story-figure .iso-line[data-tone="lit"],
-.band-lab .iso-line[data-tone="lit"] { stroke: var(--anatomy-lit); stroke-width: 1.25px; }
+.band-svg-plate .iso-line[data-tone="lit"] { stroke: var(--anatomy-lit); stroke-width: 1.25px; }
 .iso-story-figure .iso-line[data-tone="gas"],
-.band-lab .iso-line[data-tone="gas"] { stroke: var(--anatomy-gas); stroke-width: 1.4px; }
+.band-svg-plate .iso-line[data-tone="gas"] { stroke: var(--anatomy-gas); stroke-width: 1.4px; }
 .iso-story-figure .iso-line[data-tone="power"],
-.band-lab .iso-line[data-tone="power"] { stroke: var(--anatomy-power); stroke-width: 1.4px; }
+.band-svg-plate .iso-line[data-tone="power"] { stroke: var(--anatomy-power); stroke-width: 1.4px; }
 
 .iso-story-figure .iso-line[data-dashed],
-.band-lab .iso-line[data-dashed] { stroke-dasharray: 4 4; }
+.band-svg-plate .iso-line[data-dashed] { stroke-dasharray: 4 4; }
 .iso-story-figure .iso-line[data-flow],
-.band-lab .iso-line[data-flow] { stroke-dasharray: 3 7; animation: iso-story-flow 1.8s linear infinite; }
+.band-svg-plate .iso-line[data-flow] { stroke-dasharray: 3 7; animation: iso-story-flow 1.8s linear infinite; }
 
 .iso-story-figure .iso-wire-end,
-.band-lab .iso-wire-end {
+.band-svg-plate .iso-wire-end {
   fill: var(--anatomy-paper);
   stroke: var(--anatomy-lo);
   stroke-width: var(--anatomy-weight, .8px);
 }
 
 .iso-story-figure .iso-wire[data-tone="gas"] .iso-wire-end,
-.band-lab .iso-wire[data-tone="gas"] .iso-wire-end { stroke: var(--anatomy-gas); fill: var(--anatomy-gas); }
+.band-svg-plate .iso-wire[data-tone="gas"] .iso-wire-end { stroke: var(--anatomy-gas); fill: var(--anatomy-gas); }
 .iso-story-figure .iso-wire[data-tone="power"] .iso-wire-end,
-.band-lab .iso-wire[data-tone="power"] .iso-wire-end { stroke: var(--anatomy-power); fill: var(--anatomy-power); }
+.band-svg-plate .iso-wire[data-tone="power"] .iso-wire-end { stroke: var(--anatomy-power); fill: var(--anatomy-power); }
 
 .iso-story-figure .iso-dots circle,
-.band-lab .iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: .35; }
+.band-svg-plate .iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: .35; }
 .iso-story-figure .iso-dots[data-tone="hi"] circle,
-.band-lab .iso-dots[data-tone="hi"] circle { opacity: .88; }
+.band-svg-plate .iso-dots[data-tone="hi"] circle { opacity: .88; }
 .iso-story-figure .iso-dots[data-tone="mid"] circle,
-.band-lab .iso-dots[data-tone="mid"] circle { opacity: .52; }
+.band-svg-plate .iso-dots[data-tone="mid"] circle { opacity: .52; }
 .iso-story-figure .iso-dots circle[data-pulse],
-.band-lab .iso-dots circle[data-pulse] {
+.band-svg-plate .iso-dots circle[data-pulse] {
   animation: iso-story-pulse 1.8s steps(1, end) infinite;
   animation-delay: var(--pulse-at, 0ms);
 }
@@ -2377,9 +2412,8 @@ html:not(.motion-ready) .story-reveal {
   stroke: var(--anatomy-lit);
 }
 
-/* Band 3: Exploded MS-SOFC Stack Diorama */
-.parallax-band.band-lab {
-  --band-h: clamp(540px, 78svh, 820px);
+/* Pure-SVG Multi-Plane Parallax Plates (Fuel, Field, Lab, Horizon) */
+.parallax-band.band-svg-plate {
   background: #112522;
   --anatomy-paper: #162e29;
   --anatomy-top: #26483e;
@@ -2403,7 +2437,11 @@ html:not(.motion-ready) .story-reveal {
   --anatomy-weight: .9px;
 }
 
-.band-lab .band-layer.lab-svg {
+.parallax-band.band-lab {
+  --band-h: clamp(540px, 78svh, 820px);
+}
+
+.band-svg-plate .band-layer {
   object-fit: initial;
 }
 
@@ -2423,6 +2461,7 @@ html:not(.motion-ready) .story-reveal {
   will-change: transform;
 }
 
+.band-svg-plate .iso-stage-anchor,
 .band-lab .lab-stage-anchor {
   transition: transform .25s ease;
 }
@@ -2431,9 +2470,13 @@ html:not(.motion-ready) .story-reveal {
   .parallax-band.band-lab {
     --band-h: clamp(500px, 74svh, 640px);
   }
+  .band-horizon .horizon-shore-unit {
+    display: none;
+  }
+  .band-svg-plate .iso-stage-anchor,
   .band-lab .lab-stage-anchor {
     transform-origin: 800px 450px;
-    transform: translate(-265px, -82px) scale(0.84);
+    transform: translate(-265px, -96px) scale(0.80);
   }
   .iso-story-plate .plate-controls {
     padding: 0 10px;
@@ -2458,9 +2501,9 @@ html:not(.motion-ready) .story-reveal {
     opacity: 1 !important;
   }
   .iso-story-figure .iso-line[data-flow],
-  .band-lab .iso-line[data-flow],
+  .band-svg-plate .iso-line[data-flow],
   .iso-story-figure .iso-dots circle[data-pulse],
-  .band-lab .iso-dots circle[data-pulse],
+  .band-svg-plate .iso-dots circle[data-pulse],
   #impact-figure[data-impact-mode="fleet"] .fig2-plume {
     animation: none !important;
   }
@@ -2478,9 +2521,9 @@ html:not(.motion-ready) .band-copy {
 }
 
 html.reduced-motion .iso-story-figure .iso-line[data-flow],
-html.reduced-motion .band-lab .iso-line[data-flow],
+html.reduced-motion .band-svg-plate .iso-line[data-flow],
 html.reduced-motion .iso-story-figure .iso-dots circle[data-pulse],
-html.reduced-motion .band-lab .iso-dots circle[data-pulse],
+html.reduced-motion .band-svg-plate .iso-dots circle[data-pulse],
 html.reduced-motion #impact-figure[data-impact-mode="fleet"] .fig2-plume {
   animation: none !important;
 }
