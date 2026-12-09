@@ -2118,3 +2118,567 @@ html:not(.motion-ready) .parallax-band .band-layer {
     height: 360px !important;
   }
 }
+
+
+/* ==========================================================================
+   v8 Full-Site Scrollytelling Chrome, Atmospheric Dissolves & Iso Figures
+   ========================================================================== */
+
+/* Seamless atmospheric top/bottom gradient dissolves per parallax band */
+.parallax-sticky::before,
+.parallax-sticky::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.parallax-sticky::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--edge-top, #112522) 0%, transparent 100%);
+}
+
+.parallax-sticky::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--edge-bottom, #112522) 0%, transparent 100%);
+}
+
+/* Scroll-choreographed band caption settle */
+.band-copy {
+  transform: translate3d(0, var(--copy-y, 0px), 0);
+  opacity: var(--copy-o, 1);
+  will-change: transform, opacity;
+}
+
+/* Subtle section entrance reveal */
+.story-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .48s cubic-bezier(.22, 1, .36, 1), transform .48s cubic-bezier(.22, 1, .36, 1);
+}
+
+.story-reveal.is-revealed,
+html.reduced-motion .story-reveal,
+html:not(.motion-ready) .story-reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Persistent desktop scrollytelling energy conduit (left) & chapter rail (right) */
+.story-conduit,
+.story-rail {
+  display: none;
+}
+
+@media (min-width: 1240px) {
+  .motion-ready .story-conduit {
+    display: block;
+    position: fixed;
+    left: 1.6vw;
+    top: 108px;
+    bottom: 44px;
+    width: 1px;
+    z-index: 14;
+    pointer-events: none;
+    background: rgba(240, 237, 225, .14);
+    transition: background-color .2s ease;
+  }
+
+  .motion-ready body.reading .story-conduit {
+    background: rgba(34, 58, 48, .16);
+  }
+
+  .motion-ready body.reading.reading-ink .story-conduit,
+  .motion-ready body.over-parallax .story-conduit {
+    background: rgba(240, 237, 225, .16);
+  }
+
+  .story-conduit-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: calc(var(--page-progress, 0) * 100%);
+    background: linear-gradient(180deg, #cfa56d 0%, #cede8d 100%);
+  }
+
+  .story-conduit-dot {
+    position: absolute;
+    left: -3px;
+    top: calc(var(--page-progress, 0) * 100% - 3px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cede8d;
+    box-shadow: 0 0 10px rgba(206, 222, 141, .55);
+  }
+
+  .motion-ready .story-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 15;
+    --rail-bg: #112522;
+    --rail-fg: #f0ede1;
+    --rail-line: rgba(240, 237, 225, .34);
+    --rail-accent: #cfa56d;
+  }
+
+  .motion-ready body.reading .story-rail {
+    --rail-bg: #f2f0e8;
+    --rail-fg: #223a30;
+    --rail-line: rgba(34, 58, 48, .3);
+    --rail-accent: #97602c;
+  }
+
+  .motion-ready body.reading.reading-mineral .story-rail {
+    --rail-bg: #c0cfba;
+    --rail-fg: #1d372b;
+    --rail-line: rgba(29, 55, 43, .34);
+    --rail-accent: #835529;
+  }
+
+  .motion-ready body.reading.reading-ink .story-rail,
+  .motion-ready body.over-parallax .story-rail {
+    --rail-bg: #112522;
+    --rail-fg: #f0ede1;
+    --rail-line: rgba(240, 237, 225, .36);
+    --rail-accent: #cfa56d;
+  }
+
+  .story-rail a {
+    position: relative;
+    width: 34px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .story-rail a::after {
+    content: "";
+    width: 10px;
+    height: 1px;
+    background: var(--rail-line);
+    transition: width .22s ease, background-color .2s ease;
+  }
+
+  .story-rail a:hover::after {
+    width: 16px;
+    background: var(--rail-fg);
+  }
+
+  .story-rail a[aria-current="true"]::after {
+    width: 22px;
+    height: 1.5px;
+    background: var(--rail-accent);
+  }
+
+  .story-rail a::before {
+    content: attr(data-label);
+    position: absolute;
+    right: 40px;
+    white-space: nowrap;
+    padding: 5px 9px;
+    background: var(--rail-bg);
+    color: var(--rail-fg);
+    border: 1px solid var(--rail-line);
+    font: 10px var(--font-label);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+
+  .story-rail a:hover::before,
+  .story-rail a:focus-visible::before {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Isometric Story Plates (FIG. 02 Impact, FIG. 03 Scale, Band 5 MS-SOFC Lab)
+   ========================================================================== */
+
+.iso-story-plate {
+  margin: 26px 0 32px;
+  max-width: 100%;
+}
+
+.iso-story-plate .stage-tabs {
+  gap: 2px;
+}
+
+.iso-story-plate .stage-label {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  font: 550 10px var(--font-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+.iso-story-plate .stage-label:hover {
+  color: var(--fg);
+}
+
+.iso-story-plate .stage-label.is-active {
+  color: var(--fg);
+  border-bottom-color: var(--gas);
+}
+
+.iso-story-figure {
+  --anatomy-paper: #162e29;
+  --anatomy-top: #26483e;
+  --anatomy-shade-0: #132824;
+  --anatomy-shade-1: #18322c;
+  --anatomy-shade-2: #1d3a33;
+  --anatomy-shade-3: #22433a;
+  --anatomy-hi: #f0ede1;
+  --anatomy-mid: #a6b7a8;
+  --anatomy-lo: #587667;
+  --anatomy-faint: #2c4a40;
+  --anatomy-lit: #cede8d;
+  --anatomy-face: #2d5144;
+  --anatomy-lit-top: #376152;
+  --anatomy-lit-shade: #24463b;
+  --anatomy-halo: #0b1917;
+  --anatomy-halo-opacity: .68;
+  --anatomy-dot: #f0ede1;
+  --anatomy-gas: #cfa56d;
+  --anatomy-power: #cede8d;
+  --anatomy-weight: .85px;
+  padding: 10px 16px 6px;
+}
+
+.iso-story-figure[data-theme="light"] {
+  --anatomy-paper: #e5eadd;
+  --anatomy-top: #edf1e8;
+  --anatomy-shade-0: #a4b7a5;
+  --anatomy-shade-1: #b5c5b3;
+  --anatomy-shade-2: #c5d2c0;
+  --anatomy-shade-3: #d3dfcf;
+  --anatomy-hi: #223a30;
+  --anatomy-mid: #556859;
+  --anatomy-lo: #859e85;
+  --anatomy-faint: #c1cebc;
+  --anatomy-lit: #3d6b4a;
+  --anatomy-face: #dfeadb;
+  --anatomy-lit-top: #eef4e9;
+  --anatomy-lit-shade: #c7d8c2;
+  --anatomy-halo: #809985;
+  --anatomy-halo-opacity: .35;
+  --anatomy-dot: #223a30;
+  --anatomy-gas: #97602c;
+  --anatomy-power: #3d6b4a;
+  --anatomy-weight: .75px;
+}
+
+.iso-story-figure .iso-svg,
+.band-lab .iso-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-story-figure .iso-svg path,
+.iso-story-figure .iso-svg circle,
+.band-lab .lab-svg path,
+.band-lab .lab-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.iso-story-figure .iso-fill,
+.band-lab .iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+
+.iso-story-figure .iso-solid[data-lit] > .iso-fill,
+.band-lab .iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-face);
+}
+
+.iso-story-figure .iso-shade,
+.iso-story-figure .iso-top,
+.band-lab .iso-shade,
+.band-lab .iso-top {
+  stroke: none;
+}
+
+.iso-story-figure .iso-shade[data-shade="0"],
+.band-lab .iso-shade[data-shade="0"] { fill: var(--anatomy-shade-0); }
+.iso-story-figure .iso-shade[data-shade="1"],
+.band-lab .iso-shade[data-shade="1"] { fill: var(--anatomy-shade-1); }
+.iso-story-figure .iso-shade[data-shade="2"],
+.band-lab .iso-shade[data-shade="2"] { fill: var(--anatomy-shade-2); }
+.iso-story-figure .iso-shade[data-shade="3"],
+.band-lab .iso-shade[data-shade="3"] { fill: var(--anatomy-shade-3); }
+
+.iso-story-figure .iso-top,
+.band-lab .iso-top {
+  fill: var(--anatomy-top);
+}
+
+.iso-story-figure .iso-solid[data-lit] > .iso-top,
+.band-lab .iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso-story-figure .iso-solid[data-lit] > .iso-shade,
+.band-lab .iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-story-figure .iso-solid[data-lit] > .iso-edge,
+.band-lab .iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-story-figure .iso-halo,
+.band-lab .iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  filter: blur(9px);
+  opacity: var(--anatomy-halo-opacity);
+  transform: translateY(3px);
+}
+
+.iso-story-figure .iso-line,
+.band-lab .iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight, .8px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-story-figure .iso-line[data-tone="hi"],
+.band-lab .iso-line[data-tone="hi"] { stroke: var(--anatomy-hi); }
+.iso-story-figure .iso-line[data-tone="mid"],
+.band-lab .iso-line[data-tone="mid"] { stroke: var(--anatomy-mid); }
+.iso-story-figure .iso-line[data-tone="lo"],
+.band-lab .iso-line[data-tone="lo"] { stroke: var(--anatomy-lo); }
+.iso-story-figure .iso-line[data-tone="faint"],
+.band-lab .iso-line[data-tone="faint"] { stroke: var(--anatomy-faint); }
+.iso-story-figure .iso-line[data-tone="lit"],
+.band-lab .iso-line[data-tone="lit"] { stroke: var(--anatomy-lit); stroke-width: 1.25px; }
+.iso-story-figure .iso-line[data-tone="gas"],
+.band-lab .iso-line[data-tone="gas"] { stroke: var(--anatomy-gas); stroke-width: 1.4px; }
+.iso-story-figure .iso-line[data-tone="power"],
+.band-lab .iso-line[data-tone="power"] { stroke: var(--anatomy-power); stroke-width: 1.4px; }
+
+.iso-story-figure .iso-line[data-dashed],
+.band-lab .iso-line[data-dashed] { stroke-dasharray: 4 4; }
+.iso-story-figure .iso-line[data-flow],
+.band-lab .iso-line[data-flow] { stroke-dasharray: 3 7; animation: iso-story-flow 1.8s linear infinite; }
+
+.iso-story-figure .iso-wire-end,
+.band-lab .iso-wire-end {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight, .8px);
+}
+
+.iso-story-figure .iso-wire[data-tone="gas"] .iso-wire-end,
+.band-lab .iso-wire[data-tone="gas"] .iso-wire-end { stroke: var(--anatomy-gas); fill: var(--anatomy-gas); }
+.iso-story-figure .iso-wire[data-tone="power"] .iso-wire-end,
+.band-lab .iso-wire[data-tone="power"] .iso-wire-end { stroke: var(--anatomy-power); fill: var(--anatomy-power); }
+
+.iso-story-figure .iso-dots circle,
+.band-lab .iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: .35; }
+.iso-story-figure .iso-dots[data-tone="hi"] circle,
+.band-lab .iso-dots[data-tone="hi"] circle { opacity: .88; }
+.iso-story-figure .iso-dots[data-tone="mid"] circle,
+.band-lab .iso-dots[data-tone="mid"] circle { opacity: .52; }
+.iso-story-figure .iso-dots circle[data-pulse],
+.band-lab .iso-dots circle[data-pulse] {
+  animation: iso-story-pulse 1.8s steps(1, end) infinite;
+  animation-delay: var(--pulse-at, 0ms);
+}
+
+.iso-story-figure .iso-face-text {
+  fill: var(--anatomy-hi);
+  font-family: var(--font-label);
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+
+.iso-story-figure .iso-face-text[data-tone="mid"] { fill: var(--anatomy-gas); }
+
+.iso-plume-dot {
+  fill: var(--anatomy-mid);
+}
+
+.iso-pivot-dot {
+  fill: var(--anatomy-gas);
+  stroke: var(--anatomy-hi);
+  stroke-width: 1px;
+}
+
+#fig2-needle {
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+#impact-figure[data-impact-mode="fleet"] .fig2-plume {
+  animation: plume-drift 2.4s ease-in-out infinite;
+}
+
+@keyframes iso-story-flow {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes iso-story-pulse {
+  0%, 100% { opacity: .2; }
+  18% { opacity: .95; }
+  45% { opacity: .2; }
+}
+
+@keyframes plume-drift {
+  0%, 100% { opacity: .35; }
+  50% { opacity: .75; }
+}
+
+/* Interactive FIG. 03 Station Lids */
+.scale-unit {
+  cursor: pointer;
+  outline: none;
+}
+
+.scale-unit .scale-lid {
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+}
+
+.scale-unit:hover .scale-lid {
+  transform: translateY(-6px);
+}
+
+#scale-figure[data-scale-active="100w"] #fig3-unit-100w .scale-lid,
+#scale-figure[data-scale-active="1kw"] #fig3-unit-1kw .scale-lid,
+#scale-figure[data-scale-active="100kw"] #fig3-unit-100kw .scale-lid {
+  transform: translateY(-20px);
+}
+
+#scale-figure[data-scale-active="100w"] #fig3-unit-100w .iso-line[data-tone="hi"],
+#scale-figure[data-scale-active="1kw"] #fig3-unit-1kw .iso-line[data-tone="hi"],
+#scale-figure[data-scale-active="100kw"] #fig3-unit-100kw .iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-lit);
+}
+
+/* Band 5: Exploded MS-SOFC Stack Diorama */
+.parallax-band.band-lab {
+  height: 155svh;
+  background: #112522;
+  --anatomy-paper: #162e29;
+  --anatomy-top: #26483e;
+  --anatomy-shade-0: #132824;
+  --anatomy-shade-1: #18322c;
+  --anatomy-shade-2: #1d3a33;
+  --anatomy-shade-3: #22433a;
+  --anatomy-hi: #f0ede1;
+  --anatomy-mid: #a6b7a8;
+  --anatomy-lo: #587667;
+  --anatomy-faint: #27433b;
+  --anatomy-lit: #cede8d;
+  --anatomy-face: #2d5144;
+  --anatomy-lit-top: #376152;
+  --anatomy-lit-shade: #24463b;
+  --anatomy-halo: #0b1917;
+  --anatomy-halo-opacity: .68;
+  --anatomy-dot: #f0ede1;
+  --anatomy-gas: #cfa56d;
+  --anatomy-power: #cede8d;
+  --anatomy-weight: .9px;
+}
+
+.band-lab .band-layer.lab-svg {
+  object-fit: initial;
+}
+
+.band-lab .lab-stack-layer {
+  transform: translate3d(
+    calc(var(--explode, 0) * var(--dx, 0px)),
+    calc(var(--explode, 0) * var(--dy, 0px)),
+    0
+  );
+  will-change: transform;
+}
+
+.band-lab .lab-stage-anchor {
+  transition: transform .25s ease;
+}
+
+@media (max-width: 760px) {
+  .parallax-band.band-lab {
+    height: 125svh;
+  }
+  .band-lab .lab-stage-anchor {
+    transform-origin: 800px 450px;
+    transform: translate(-265px, -82px) scale(0.84);
+  }
+  .iso-story-plate .plate-controls {
+    padding: 0 10px;
+    overflow-x: auto;
+  }
+  .iso-story-plate .stage-label {
+    padding: 10px 8px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .iso-story-figure {
+    padding: 6px 8px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-band.band-lab {
+    height: 100svh;
+    min-height: 620px;
+    --explode: 0.78 !important;
+  }
+  .band-copy {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .iso-story-figure .iso-line[data-flow],
+  .band-lab .iso-line[data-flow],
+  .iso-story-figure .iso-dots circle[data-pulse],
+  .band-lab .iso-dots circle[data-pulse],
+  #impact-figure[data-impact-mode="fleet"] .fig2-plume {
+    animation: none !important;
+  }
+}
+
+html.reduced-motion .parallax-band.band-lab,
+html:not(.motion-ready) .parallax-band.band-lab {
+  --explode: 0.78 !important;
+}
+
+html.reduced-motion .band-copy,
+html:not(.motion-ready) .band-copy {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+html.reduced-motion .iso-story-figure .iso-line[data-flow],
+html.reduced-motion .band-lab .iso-line[data-flow],
+html.reduced-motion .iso-story-figure .iso-dots circle[data-pulse],
+html.reduced-motion .band-lab .iso-dots circle[data-pulse],
+html.reduced-motion #impact-figure[data-impact-mode="fleet"] .fig2-plume {
+  animation: none !important;
+}

@@ -605,10 +605,17 @@
 
   const isReduced = () => reduceQuery || reduceMedia.matches;
   const hero = document.getElementById('horizon');
+  const heroSky = document.getElementById('sky');
+  const heroWord = document.getElementById('hero-word');
+  const heroTerrain = document.getElementById('terrain');
+  const heroWater = document.getElementById('water');
+
   const bands = [...document.querySelectorAll('.parallax-band')];
   const regions = [...document.querySelectorAll('.company-section')];
   const siteNav = [...document.querySelectorAll('.global-nav a, .mobile-nav nav a, .header-contact')];
+  const railLinks = [...document.querySelectorAll('.story-rail a')];
   const trackedZones = [...document.querySelectorAll('main > section')];
+  const labBand = document.getElementById('lab-band');
 
   const bandStates = bands.map((el) => {
     const layers = [...el.querySelectorAll('.band-layer')].map((img) => {
@@ -620,10 +627,15 @@
       el,
       layers,
       wordmark: el.querySelector('.cover-wordmark'),
+      copy: el.querySelector('.band-copy'),
       mobilePan: parseFloat(el.dataset.mobilePan || '0'),
       near: false,
-      inView: false
     };
+  });
+
+  // Reveal company section headings & cards cleanly as reader scrolls down (skip #anatomy-figure so anchor scroll-margin-top never shifts)
+  document.querySelectorAll('.company-section .section-top, .company-section h2, .impact-spread, .development-grid').forEach((el) => {
+    if (!el.closest('.hero-section')) el.classList.add('story-reveal');
   });
 
   if ('IntersectionObserver' in window) {
@@ -637,9 +649,22 @@
           if (entry.isIntersecting) queueUpdate();
         });
       },
-      { threshold: 0, rootMargin: '75% 0px' }
+      { threshold: 0, rootMargin: '85% 0px' }
     );
     bandStates.forEach((s) => nearObserver.observe(s.el));
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('.story-reveal').forEach((el) => revealObserver.observe(el));
 
     if (hero) {
       const heroObserver = new IntersectionObserver(
@@ -657,7 +682,88 @@
       s.near = true;
       s.el.classList.add('is-near');
     });
+    document.querySelectorAll('.story-reveal').forEach((el) => el.classList.add('is-revealed'));
     if (!isReduced()) root.classList.add('ambient-on');
+  }
+
+  // Interactive FIG. 02 (Impact Comparison: 1 Unit vs 1,000 Units)
+  const impactFigure = document.getElementById('impact-figure');
+  const fig2Needle = document.getElementById('fig2-needle');
+  const fig2Readout = document.getElementById('fig2-readout');
+  const impactBtns = [...document.querySelectorAll('[data-impact-btn]')];
+
+  function setImpactMode(mode) {
+    if (!impactFigure) return;
+    const isFleet = mode === 'fleet';
+    impactFigure.dataset.impactMode = isFleet ? 'fleet' : 'single';
+    impactBtns.forEach((btn) => {
+      const active = btn.dataset.impactBtn === (isFleet ? 'fleet' : 'single');
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (fig2Readout) {
+      fig2Readout.textContent = isFleet
+        ? '1,000 UNITS · 8,000 t CO₂ / YR · 1,700 CARS EQUIV.'
+        : '1 UNIT · 77% FUEL SAVED · 8 t CO₂ / YR';
+    }
+    if (fig2Needle && fig2Needle.dataset.pivot) {
+      const [px, py] = fig2Needle.dataset.pivot.split(',');
+      const angle = isFleet ? -22 : -118;
+      fig2Needle.setAttribute('transform', `rotate(${angle} ${px} ${py})`);
+    }
+  }
+
+  impactBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setImpactMode(btn.dataset.impactBtn));
+  });
+
+  // Interactive FIG. 03 (Platform Scale Bench: 100 W -> 1 kW -> 100 kW+)
+  const scaleFigure = document.getElementById('scale-figure');
+  const fig3Readout = document.getElementById('fig3-readout');
+  const scaleBtns = [...document.querySelectorAll('[data-scale-btn]')];
+  const scaleUnits = [...document.querySelectorAll('.scale-unit[data-scale-stage]')];
+  const SCALE_ORDER = ['100w', '1kw', '100kw'];
+  const SCALE_LABELS = {
+    '100w': '01 · 100 W · FIELD TELEMETRY PILOT',
+    '1kw': '02 · 1 kW-CLASS · PORTABLE CHARGING (DAIR)',
+    '100kw': '03 · 100 kW+ · MODULAR INDUSTRIAL SKID',
+  };
+  let userPickedScale = false;
+
+  function setScaleStage(stage, manual = false) {
+    if (!scaleFigure || !SCALE_LABELS[stage]) return;
+    if (manual) userPickedScale = true;
+    scaleFigure.dataset.scaleActive = stage;
+    scaleBtns.forEach((btn) => {
+      const active = btn.dataset.scaleBtn === stage;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    scaleUnits.forEach((u) => {
+      u.classList.toggle('is-active', u.dataset.scaleStage === stage);
+    });
+    if (fig3Readout) fig3Readout.textContent = SCALE_LABELS[stage];
+  }
+
+  scaleBtns.forEach((btn) => btn.addEventListener('click', () => setScaleStage(btn.dataset.scaleBtn, true)));
+  scaleUnits.forEach((unit) => {
+    unit.addEventListener('click', () => setScaleStage(unit.dataset.scaleStage, true));
+    unit.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setScaleStage(unit.dataset.scaleStage, true);
+      }
+    });
+  });
+
+  if (scaleFigure) {
+    scaleFigure.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const cur = Math.max(0, SCALE_ORDER.indexOf(scaleFigure.dataset.scaleActive || '100w'));
+      const next = (cur + (e.key === 'ArrowRight' ? 1 : SCALE_ORDER.length - 1)) % SCALE_ORDER.length;
+      setScaleStage(SCALE_ORDER[next], true);
+    });
   }
 
   let pointerX = 0;
@@ -679,13 +785,21 @@
     );
   }
 
+  const CHAPTER_ANCHORS = ['horizon', 'technology', 'applications', 'impact', 'progress', 'company', 'contact'];
+
   function updateHeaderState() {
     const probeY = scrollY + Math.max(70, headerHeight + 28);
     let activeZone = hero;
+    let activeChapter = 'horizon';
 
     for (let i = 0; i < trackedZones.length; i += 1) {
       const top = trackedZones[i].getBoundingClientRect().top + scrollY;
-      if (top <= probeY) activeZone = trackedZones[i];
+      if (top <= probeY) {
+        activeZone = trackedZones[i];
+        if (CHAPTER_ANCHORS.includes(trackedZones[i].id)) {
+          activeChapter = trackedZones[i].id;
+        }
+      }
     }
 
     const isParallax = activeZone && activeZone.classList.contains('parallax-band');
@@ -702,6 +816,12 @@
       if (match) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
+
+    railLinks.forEach((link) => {
+      const match = link.getAttribute('href') === `#${activeChapter}`;
+      if (match) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
   }
 
   function render() {
@@ -713,6 +833,12 @@
 
     const reduced = isReduced();
     if (reduced) {
+      if (heroSky) heroSky.removeAttribute('transform');
+      if (heroWord) heroWord.setAttribute('transform', 'translate(0 60)');
+      if (heroTerrain) heroTerrain.removeAttribute('transform');
+      if (heroWater) heroWater.removeAttribute('transform');
+      if (labBand) labBand.style.setProperty('--explode', '0.78');
+
       bandStates.forEach((s) => {
         s.layers.forEach(({ img }) => {
           img.style.setProperty('--tx', '0px');
@@ -721,6 +847,10 @@
         if (s.wordmark) {
           s.wordmark.style.setProperty('--wx', '0px');
           s.wordmark.style.setProperty('--wy', '0px');
+        }
+        if (s.copy) {
+          s.copy.style.setProperty('--copy-y', '0px');
+          s.copy.style.setProperty('--copy-o', '1');
         }
       });
       return;
@@ -733,6 +863,15 @@
     const vh = innerHeight;
     const isMobile = vw <= 760;
 
+    // Smooth SVG hero depth glide while scrolling out of #horizon
+    if (hero && scrollY < vh * 1.15) {
+      const hp = Math.min(1, Math.max(0, scrollY / Math.max(1, vh)));
+      if (heroSky) heroSky.setAttribute('transform', `translate(0 ${(hp * -14).toFixed(1)})`);
+      if (heroWord) heroWord.setAttribute('transform', `translate(0 ${(60 + hp * -26).toFixed(1)})`);
+      if (heroTerrain) heroTerrain.setAttribute('transform', `translate(0 ${(hp * -38).toFixed(1)})`);
+      if (heroWater) heroWater.setAttribute('transform', `translate(0 ${(hp * -48).toFixed(1)})`);
+    }
+
     bandStates.forEach((s) => {
       if (!s.near) return;
       const rect = s.el.getBoundingClientRect();
@@ -740,6 +879,29 @@
       const raw = (-rect.top) / travel;
       const p = Math.min(1.15, Math.max(-0.15, raw));
       const centered = p - 0.5;
+
+      // Exploded MS-SOFC core drive for #lab-band: expands through p in [0.18..0.72]
+      if (s.el === labBand) {
+        const exp = Math.min(1, Math.max(0, Math.sin(Math.min(1, Math.max(0, p)) * Math.PI) * 1.18));
+        labBand.style.setProperty('--explode', exp.toFixed(3));
+      }
+
+      // Subtle choreographed caption settle on entry & exit while remaining rock-solid at center
+      if (s.copy) {
+        let copyO = 1;
+        let copyY = 0;
+        if (p < 0.08) {
+          const t = Math.max(0, Math.min(1, (p + 0.15) / 0.23));
+          copyO = 0.72 + t * 0.28;
+          copyY = (1 - t) * 12;
+        } else if (p > 0.92) {
+          const t = Math.max(0, Math.min(1, (p - 0.92) / 0.23));
+          copyO = 1 - t * 0.22;
+          copyY = -t * 10;
+        }
+        s.copy.style.setProperty('--copy-y', `${copyY.toFixed(1)}px`);
+        s.copy.style.setProperty('--copy-o', copyO.toFixed(3));
+      }
 
       s.layers.forEach(({ img, speed, scale }) => {
         const safeMarginX = Math.max(0, ((Math.max(vw, vh * 16 / 9) * (scale - 1)) / 2) - 2);
@@ -763,6 +925,16 @@
         s.wordmark.style.setProperty('--wy', `${wy.toFixed(1)}px`);
       }
     });
+
+    // Subtly cue FIG. 03 progression along scroll when user hasn't manually clicked a stage
+    if (scaleFigure && !userPickedScale) {
+      const r = scaleFigure.getBoundingClientRect();
+      if (r.top < vh * 0.85 && r.bottom > 0) {
+        const prog = Math.min(1, Math.max(0, (vh * 0.72 - r.top) / (vh * 0.55)));
+        const stage = prog < 0.34 ? '100w' : prog < 0.72 ? '1kw' : '100kw';
+        if (scaleFigure.dataset.scaleActive !== stage) setScaleStage(stage, false);
+      }
+    }
 
     if (Math.abs(targetX - pointerX) > 0.008 || Math.abs(targetY - pointerY) > 0.008) {
       queueUpdate();
